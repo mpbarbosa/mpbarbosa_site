@@ -27,7 +27,7 @@
 - [trilhas_estudos](https://github.com/mpbarbosa/trilhas_estudos): Study-track control and suggestion system in Python. Domain in frozen dataclasses with mypy --strict over all of src/; progress log event-sourced with UPDATE and DELETE forbidden by SQLite trigger, so correcting a fact means appending another event; suggestion engine of rules, explainable by construction — no suggestion without the factors that produced it. 294 tests over 6,772 lines, 16 ADRs, five CI gates per push and pull request on a 3.12/3.14 matrix. Runs locally; not deployed.
 - [gitx](https://github.com/mpbarbosa/gitx): Git TUI integrated with assistants over the Model Context Protocol (MCP).
 - [olinda_copilot_sdk.ts](https://github.com/mpbarbosa/olinda_copilot_sdk.ts): TypeScript wrapper for the GitHub Copilot SDK.
-- [Onde Estou?](https://mpbarbosa.com/guia_js/): Real-time geolocation app
+- [Onde Estou?](https://guia.mpbarbosa.com/): Real-time geolocation app
 - [MapaSP](https://mpbarbosa.com/mapasp/): Interactive map of São Paulo
 - [Music in Numbers](https://mpbarbosa.com/music_in_numbers/src/music_in_numbers.html): Spotify data analysis
 - [Monitora Vagas](https://mpbarbosa.com/monitora_vagas/public/): Hotel vacancy monitoring

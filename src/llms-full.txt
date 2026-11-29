@@ -181,7 +181,7 @@ TypeScript wrapper for the GitHub Copilot SDK.
 
 ### Onde Estou?
 
-**URL**: https://mpbarbosa.com/guia_js/
+**URL**: https://guia.mpbarbosa.com/
 Real-time geolocation app. Displays user position on a map using the browser Geolocation API.
 
 ### MapaSP

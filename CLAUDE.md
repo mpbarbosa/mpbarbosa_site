@@ -175,8 +175,16 @@ are **not** deployed by `sync_to_staging.sh` — they are installed separately b
   `scripts/issue-cert.sh`). Rolls back if `nginx -t` fails, then verifies
   HTTPS 200, HTTP→HTTPS 301, `no-cache` on `index.html`, and a renewal dry run.
   It does not redirect the old `/guia_js/` path; that is a separate step.
+- `setup_guia_redirect.sh` — that separate step: 301s every
+  `mpbarbosa.com/guia_js/...` URL to the same path on `guia.mpbarbosa.com`
+  (snippet `nginx/guia-legacy-redirect.conf`, included in the main vhost's
+  HTTPS block). The two old service-worker URLs instead serve
+  `nginx/guia-legacy-sw.js` from `/var/www/guia-legacy` (outside the rsync'd
+  web root), a kill switch that unregisters the old worker and deletes only
+  `guia-turistico-*` caches; browsers do not follow redirects for worker
+  scripts. `--remove` takes the include out again.
 
-All four run on the prod host. Shipping a config change to `shell_scripts/nginx/`
+All five run on the prod host. Shipping a config change to `shell_scripts/nginx/`
 does nothing on its own — someone has to run the installer.
 
 ### Test suite layout (`src/__tests__/`)

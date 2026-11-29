@@ -84,7 +84,7 @@ describe('Project Navigation Integration Tests', () => {
       }
 
       const musicLink = document.querySelector('a[href*="music_in_numbers"]');
-      const guiaLink = document.querySelector('a[href*="guia_js"]');
+      const guiaLink = document.querySelector('a[href*="guia_js"], a[href*="guia.mpbarbosa.com"]');
       const monitoraLink = document.querySelector('a[href*="monitora_vagas"]');
 
       if (musicLink) {
@@ -107,11 +107,12 @@ describe('Project Navigation Integration Tests', () => {
   describe('Project Redirect Pages Structure', () => {
     const redirectPages = [
       { file: 'music-in-numbers.html', project: 'music_in_numbers' },
-      { file: 'guia-turistico.html', project: 'guia_js' },
+      // Guia Turístico moved to its own host; the stub points there directly.
+      { file: 'guia-turistico.html', project: 'guia_js', target: 'https://guia.mpbarbosa.com/' },
       { file: 'monitora-vagas.html', project: 'monitora_vagas' },
     ];
 
-    redirectPages.forEach(({ file, project }) => {
+    redirectPages.forEach(({ file, project, target = `../${project}` }) => {
       describe(`${file} redirect page`, () => {
         let pageContent;
 
@@ -141,7 +142,7 @@ describe('Project Navigation Integration Tests', () => {
 
           if (metaRefreshMatch) {
             const refreshContent = metaRefreshMatch[0];
-            expect(refreshContent).toContain(`../${project}`);
+            expect(refreshContent).toContain(target);
           }
         });
 
@@ -150,8 +151,8 @@ describe('Project Navigation Integration Tests', () => {
             return;
           }
 
-          // Should redirect to the correct sibling project directory
-          expect(pageContent).toContain(`../${project}`);
+          // Should redirect to the correct sibling project directory (or its own host)
+          expect(pageContent).toContain(target);
         });
 
         test('should have correct redirect timing', () => {
