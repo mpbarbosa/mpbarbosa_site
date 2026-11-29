@@ -168,8 +168,15 @@ are **not** deployed by `sync_to_staging.sh` — they are installed separately b
   reachable. Needed because step2 rsyncs the staging checkout, `.git` included,
   into the web root, and `check_prod_deploy.sh` depends on that `.git` being
   there. `--dry-run` prints the vhost diff.
+- `setup_guia_vhost.sh` — installs `nginx/guia-mpbarbosa.conf`, the vhost that
+  serves the guia_js app at `https://guia.mpbarbosa.com` from the
+  `/var/www/mpbarbosa.com/guia_js` subtree (so deploys are unchanged). Needs
+  the `guia.mpbarbosa.com` certbot lineage first (guia_js
+  `scripts/issue-cert.sh`). Rolls back if `nginx -t` fails, then verifies
+  HTTPS 200, HTTP→HTTPS 301, `no-cache` on `index.html`, and a renewal dry run.
+  It does not redirect the old `/guia_js/` path; that is a separate step.
 
-All three run on the prod host. Shipping a config change to `shell_scripts/nginx/`
+All four run on the prod host. Shipping a config change to `shell_scripts/nginx/`
 does nothing on its own — someone has to run the installer.
 
 ### Test suite layout (`src/__tests__/`)
