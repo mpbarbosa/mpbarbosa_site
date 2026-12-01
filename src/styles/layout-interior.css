@@ -155,9 +155,11 @@ html[data-layout='interior'] #main {
 
 /* ── Hero: full-bleed photo band with a cream card over it ──
    The kit's banner is a photo running the full width with a cream text card
-   floated right. v2.js publishes the rotating photo it picked as --bg-photo
-   so this layout can use the same image without a second download; the
-   gradient is the fallback for a blocked or still-loading image. */
+   floated right. This layout has its own banner photo rather than borrowing
+   the rotating one v2 washes behind the dark layout: images/bg/ holds
+   pre-processed greyscale files sized to sit at 6% opacity, which read as a
+   smear at banner scale. interior-hero.webp is a colour panorama cropped to
+   the band's proportions (Morro do Pai Inácio, Chapada Diamantina). */
 html[data-layout='interior'] .hero {
   position: relative;
   width: 100vw;
@@ -169,13 +171,29 @@ html[data-layout='interior'] .hero {
   padding: clamp(2.5rem, 6vw, 5.5rem) max(20px, calc(50vw - 538px)) clamp(2.5rem, 6vw, 5.5rem) 20px;
   border: 0;
   border-radius: 0;
-  /* The files in images/bg/ are pre-processed greyscale — they exist to be a
-     6%-opacity wash behind v2, not a banner. Rather than ship the colour
-     originals (up to 800 KB each) a second time, a gold wash over the top
-     turns the greyscale into a duotone that belongs to this palette. */
-  background:
-    linear-gradient(0deg, rgba(184, 142, 47, 0.22), rgba(184, 142, 47, 0.22)),
-    var(--bg-photo, linear-gradient(135deg, #f9f1e7 0%, #fff3e3 100%)) center / cover no-repeat;
+  /* A light gold tint, not the kit's heavier wash. The wash used to be 22%
+     because it had greyscale to colour in; over a colour photo that much gold
+     turns this blue sky olive, so 10% is all that is left — just enough to
+     pull the band toward the palette. The flat sand underneath is what shows
+     if the image is blocked or still loading. */
+  background-color: var(--i-sand-2);
+  background-image:
+    linear-gradient(0deg, rgba(184, 142, 47, 0.1), rgba(184, 142, 47, 0.1)),
+    url('/images/interior-hero.webp');
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+/* The band keeps its width but the card grows taller on a phone, so `cover`
+   crops hard into the middle of the panorama — a 2400px file is wasted there.
+   The -sm variant is 1200px, which still covers a 400px viewport at 3x. */
+@media (max-width: 768px) {
+  html[data-layout='interior'] .hero {
+    background-image:
+      linear-gradient(0deg, rgba(184, 142, 47, 0.1), rgba(184, 142, 47, 0.1)),
+      url('/images/interior-hero-sm.webp');
+  }
 }
 
 /* The cream card is assembled from the hero's own children rather than a

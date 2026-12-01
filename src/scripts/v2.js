@@ -51,10 +51,6 @@ function setRandomBackground() {
     tried++;
     img.onload = () => {
       bg.style.backgroundImage = `url("${src}")`;
-      // The interior layout paints the same photo as a banner behind the hero
-      // instead of as a full-page wash, so publish the chosen file for it.
-      // Same URL, so this costs no second download.
-      document.documentElement.style.setProperty('--bg-photo', `url("${src}")`);
     };
     img.onerror = tryNext;
     img.src = src;
