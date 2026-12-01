@@ -275,6 +275,19 @@ are **not** deployed by `sync_to_staging.sh` — they are installed separately b
   reachable. Needed because step2 rsyncs the staging checkout, `.git` included,
   into the web root, and `check_prod_deploy.sh` depends on that `.git` being
   there. `--dry-run` prints the vhost diff.
+- `setup_cache_control.sh` — installs `nginx/mpbarbosa-cache-control.conf` into
+  those same server blocks, giving every response an explicit `Cache-Control`.
+  ⚠️ **Without it a deploy does not reach a returning visitor.** Measured
+  2026-12-01: v1.1.38 went live at 01:10:27Z and a browser that had visited
+  before kept running the pre-deploy `scripts/v2.js` (resource timing said
+  `transferSize 0`, while a no-store fetch of the same URL pulled 1972 bytes),
+  so both the layout switcher and the footer commit stamp were invisible until
+  a cache-bypassing reload. The server was sending `ETag` and `Last-Modified`
+  and no `Cache-Control`, so browsers applied heuristic freshness. The snippet
+  marks everything a deploy rewrites `no-cache` (revalidate with the ETag —
+  nothing here is content-hashed, `scripts/v2.js` keeps that name forever) and
+  holds fonts and images with a long `max-age`. Its include goes **after** the
+  deny-dotfiles one; the installer places it. `--dry-run` prints the vhost diff.
 
 All three run on the prod host. Shipping a config change to `shell_scripts/nginx/`
 does nothing on its own — someone has to run the installer.
