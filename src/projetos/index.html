@@ -2,7 +2,7 @@
 <html lang="pt-BR">
   <head>
     <title>
-      Projetos — dois produtos em produção construídos dirigindo agentes de código | Marcelo Pereira
+      Projetos — três produtos em produção construídos dirigindo agentes de código | Marcelo Pereira
       Barbosa
     </title>
     <meta charset="utf-8" />
@@ -10,7 +10,7 @@
     <meta name="theme-color" content="#0b1220" />
     <meta
       name="description"
-      content="Portal Brasileirão e Agora na Copa 2026: React 19, TypeScript, Express e AWS, com testes Playwright ponta a ponta, deploy keyless via OIDC e rollback com drill documentado. Mais experimentos e ferramentas — ai_workflow, gitx, bibliotecas publicadas no npm."
+      content="Portal Brasileirão, Agora na Copa 2026 e Guia Turístico: React 19, Vue 3, TypeScript, Express e AWS, com testes Playwright ponta a ponta, deploy keyless via OIDC e rollback com drill documentado. Mais experimentos e ferramentas — ai_workflow, gitx, bibliotecas publicadas no npm."
     />
     <meta
       name="keywords"
@@ -37,7 +37,7 @@
     <link rel="alternate" hreflang="x-default" href="https://mpbarbosa.com/projetos/" />
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
 
-    <!-- schema.org: the breadcrumb plus the two products this page is really about -->
+    <!-- schema.org: the breadcrumb plus the three products this page is really about -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -95,6 +95,18 @@
                     "applicationCategory": "SportsApplication",
                     "operatingSystem": "Web",
                     "description": "Companion da Copa do Mundo FIFA 2026, com simulador de Monte Carlo das chances de classificação usando modelo Dixon-Coles."
+                  }
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "item": {
+                    "@type": "WebApplication",
+                    "name": "Guia Turístico",
+                    "url": "https://guia.mpbarbosa.com",
+                    "applicationCategory": "TravelApplication",
+                    "operatingSystem": "Web",
+                    "description": "Guia de localização em tempo real: posição por GPS, endereço resolvido e dados do município vindos do IBGE, com mapa interativo e funcionamento offline a partir do último estado salvo."
                   }
                 }
               ]
@@ -232,6 +244,24 @@
                 >
               </p>
             </li>
+            <li>
+              <a href="https://guia.mpbarbosa.com" target="_blank" rel="noopener noreferrer"
+                >Guia Turístico</a
+              >
+              — Guia de localização em tempo real
+              <p class="project-desc">
+                SPA que acompanha a posição por GPS de forma contínua, resolve o endereço e exibe os
+                dados do município vindos do IBGE, incluindo estatísticas do SIDRA e a região
+                metropolitana. O mapa interativo segue o GPS por padrão, aceita a inspeção manual de
+                um ponto e tem um controle explícito para voltar ao GPS. Sem rede, volta ao último
+                estado salvo e reaproveita as estatísticas em cache. Construído sobre bibliotecas
+                próprias publicadas no npm — <code>paraty_geocore.js</code> e <code>ibira.js</code>.
+                <span class="project-meta"
+                  >Vue 3 · TypeScript · Vite · MapLibre GL · Tailwind · 4.079 testes unitários e 24
+                  specs Playwright ponta a ponta · 1.284 commits</span
+                >
+              </p>
+            </li>
           </ul>
         </article>
 
@@ -310,14 +340,6 @@
               <p class="project-desc">
                 Camada em TypeScript sobre o SDK do GitHub Copilot para uso programático em
                 ferramentas próprias.
-              </p>
-            </li>
-            <li>
-              <a href="../guia_js/" target="_blank" rel="noopener noreferrer">Onde Estou?</a>
-              — Geolocalização em tempo real
-              <p class="project-desc">
-                Mostra sua posição atual no mapa usando a API de Geolocalização do navegador, sem
-                instalação.
               </p>
             </li>
             <li>
