@@ -1,0 +1,608 @@
+/* layout-interior.css — the "Interior" layout
+ *
+ * A warm, light re-skin of the very same markup v2.css styles, derived from
+ * the Figma "eCommerce Website | UI KIT | Interior Landing Page" community
+ * kit. Values read out of that file rather than guessed: primary #b88e2f,
+ * hero card #fff3e3 at a 10px radius, page #f5f5f5, Poppins throughout.
+ *
+ * EVERY rule here is scoped to html[data-layout='interior'], so the sheet is
+ * inert on a page that has not selected it. That is what lets both layouts be
+ * linked at once and switch with no reload; the scope also lifts specificity
+ * above v2.css, so the order of the two <link> tags does not matter.
+ *
+ * ── Contrast ──────────────────────────────────────────────────────────────
+ * The kit itself is not WCAG AA: #b88e2f reaches only 3.0:1 on white and
+ * 2.8:1 on its own cream card, and the kit sets white text on it. This site
+ * runs axe and pa11y in CI, so the hue is split in two here:
+ *   --i-gold      #b88e2f  decoration only — rules, borders, emblems, hovers
+ *                          (3.0:1 clears the 3:1 bar for non-text contrast)
+ *   --i-gold-ink  #7d5f1c  anything that is text or carries text —
+ *                          headings, links, solid buttons
+ *                          (6.0:1 on white, 5.4:1 on the cream card)
+ */
+
+html[data-layout='interior'] {
+  /* ── Interior palette ─────────────────────────────────── */
+  --i-gold: #b88e2f;
+  --i-gold-ink: #7d5f1c;
+  --i-gold-ink-hover: #624a16;
+  --i-cream: #fff3e3;
+  --i-sand: #fcf8f3;
+  --i-sand-2: #f9f1e7;
+  --i-card: #f4f5f7;
+  --i-ink: #333333;
+  --i-muted: #666666;
+  --i-line: #e4e0d9;
+  --i-field-line: #c9c4bc;
+  --i-page: #ffffff;
+  --i-radius: 10px;
+
+  /* ── Re-point v2's own tokens ─────────────────────────────
+     Most of v2.css is already written against these, so redefining them
+     carries the bulk of the sheet into the light theme on its own; the rules
+     below only have to catch the places v2.css hardcodes a colour. */
+  --color-bg: #ffffff;
+  --color-primary: #333333;
+  --color-surface-var: #666666;
+  --color-surface: #ffffff;
+  --color-border: #e4e0d9;
+  --color-border-hover: #b88e2f;
+  --color-border-active: #7d5f1c;
+  --grid-color: transparent;
+
+  --font-sans: 'Poppins', 'Inter', system-ui, sans-serif;
+  --font-display: 'Poppins', 'Montserrat', system-ui, sans-serif;
+
+  /* The hero band below is full-bleed via 100vw; `clip` keeps that from
+     producing a horizontal scrollbar. `clip` rather than `hidden` on purpose:
+     hidden would make <html> a scroll container and break the sticky top bar. */
+  overflow-x: clip;
+}
+
+html[data-layout='interior'] body {
+  font-weight: 400;
+  color: var(--i-ink);
+  background-color: var(--i-page);
+  background-image: none;
+}
+
+/* ── Links ────────────────────────────────────────────────── */
+html[data-layout='interior'] a {
+  color: var(--i-gold-ink);
+  text-decoration-color: rgba(125, 95, 28, 0.35);
+}
+
+html[data-layout='interior'] a:hover,
+html[data-layout='interior'] a:focus-visible {
+  text-decoration-color: var(--i-gold-ink);
+}
+
+html[data-layout='interior'] a:focus-visible {
+  outline: 2px solid var(--i-gold-ink);
+  outline-offset: 2px;
+}
+
+/* The rotating photo is a hero band here, not a full-page wash. */
+html[data-layout='interior'] #bg {
+  display: none;
+}
+
+/* ── Top bar ──────────────────────────────────────────────── */
+html[data-layout='interior'] #top-bar {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--i-ink);
+  border-bottom: 1px solid var(--i-line);
+}
+
+html[data-layout='interior'] .brand {
+  color: var(--i-gold-ink);
+  letter-spacing: 0.08em;
+  font-size: 1.35rem;
+}
+
+html[data-layout='interior'] .diamond-emblem {
+  fill: var(--i-gold);
+}
+
+html[data-layout='interior'] #top-bar nav a {
+  color: var(--i-ink);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  border-radius: 0;
+}
+
+html[data-layout='interior'] #top-bar nav a:hover,
+html[data-layout='interior'] #top-bar nav a:focus-visible {
+  color: var(--i-gold-ink);
+  border-color: transparent;
+}
+
+html[data-layout='interior'] #top-bar nav a.active,
+html[data-layout='interior'] #top-bar nav a[aria-current='page'] {
+  color: var(--i-gold-ink);
+  border-color: transparent;
+  box-shadow: inset 0 -2px 0 var(--i-gold);
+}
+
+/* ── Layout switcher ──────────────────────────────────────── */
+html[data-layout='interior'] .layout-switcher-select {
+  background: #ffffff;
+  border-color: var(--i-field-line);
+  color: var(--i-ink);
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: 0.85rem;
+}
+
+html[data-layout='interior'] .layout-switcher-select option {
+  background: #ffffff;
+  color: var(--i-ink);
+}
+
+html[data-layout='interior'] .layout-switcher-select:hover,
+html[data-layout='interior'] .layout-switcher-select:focus-visible {
+  border-color: var(--i-gold-ink);
+}
+
+/* ── Main column ──────────────────────────────────────────── */
+html[data-layout='interior'] #main {
+  max-width: 1140px;
+  gap: 2.5rem;
+  margin-top: 0;
+}
+
+/* ── Hero: full-bleed photo band with a cream card over it ──
+   The kit's banner is a photo running the full width with a cream text card
+   floated right. v2.js publishes the rotating photo it picked as --bg-photo
+   so this layout can use the same image without a second download; the
+   gradient is the fallback for a blocked or still-loading image. */
+html[data-layout='interior'] .hero {
+  position: relative;
+  width: 100vw;
+  max-width: none;
+  margin-inline: calc(50% - 50vw);
+  /* Right padding lines the card up with the main column's right edge
+     (1140px wide, 32px of its own padding). Stated in px on purpose: the root
+     font size here drops to 13px below 1680px, so a rem value would slide. */
+  padding: clamp(2.5rem, 6vw, 5.5rem) max(20px, calc(50vw - 538px)) clamp(2.5rem, 6vw, 5.5rem) 20px;
+  border: 0;
+  border-radius: 0;
+  /* The files in images/bg/ are pre-processed greyscale — they exist to be a
+     6%-opacity wash behind v2, not a banner. Rather than ship the colour
+     originals (up to 800 KB each) a second time, a gold wash over the top
+     turns the greyscale into a duotone that belongs to this palette. */
+  background:
+    linear-gradient(0deg, rgba(184, 142, 47, 0.22), rgba(184, 142, 47, 0.22)),
+    var(--bg-photo, linear-gradient(135deg, #f9f1e7 0%, #fff3e3 100%)) center / cover no-repeat;
+}
+
+/* The cream card is assembled from the hero's own children rather than a
+   wrapper element, so the markup stays identical across layouts. They are
+   stacked edge to edge with zero margin — a margin would open a gap and let
+   the photo show through the middle of the card. */
+html[data-layout='interior'] .hero > * {
+  position: relative;
+  width: min(640px, 100%);
+  /* v2 caps .hero-pitch at 62ch; left standing that would shrink one row of
+     the card and `margin-left: auto` would then indent it out of line. */
+  max-width: none;
+  margin: 0 0 0 auto;
+  padding: 6px clamp(20px, 3vw, 36px);
+  background: var(--i-cream);
+}
+
+html[data-layout='interior'] .hero > :first-child {
+  padding-top: clamp(24px, 3vw, 40px);
+  border-radius: var(--i-radius) var(--i-radius) 0 0;
+}
+
+html[data-layout='interior'] .hero > :last-child {
+  padding-bottom: clamp(24px, 3vw, 40px);
+  border-radius: 0 0 var(--i-radius) var(--i-radius);
+}
+
+html[data-layout='interior'] .hero-name {
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--i-gold-ink);
+}
+
+html[data-layout='interior'] .hero-role {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--i-ink);
+}
+
+html[data-layout='interior'] .hero-pitch,
+html[data-layout='interior'] .hero p {
+  color: var(--i-muted);
+  font-weight: 400;
+}
+
+/* v2 draws this as an inline pill. Here it is one row of the cream card, so
+   it has to stay a full-width block — an inline-level box could not be pushed
+   right with `margin-left: auto`, and the card would break open around it. */
+html[data-layout='interior'] .hero-availability {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--i-cream);
+  color: var(--i-ink);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  padding-top: 14px;
+}
+
+html[data-layout='interior'] .hero-availability::before {
+  background: #1e8e5a;
+}
+
+html[data-layout='interior'] .hero-shipped {
+  gap: 12px;
+  padding-top: 20px;
+}
+
+html[data-layout='interior'] .hero-shipped li {
+  background: #ffffff;
+  border: 0;
+  border-radius: var(--i-radius);
+  padding: 0.9rem 1rem;
+}
+
+html[data-layout='interior'] .hero-shipped a {
+  color: var(--i-gold-ink);
+  border-bottom-color: var(--i-gold);
+  font-weight: 600;
+}
+
+html[data-layout='interior'] .hero-shipped span {
+  color: var(--i-muted);
+}
+
+html[data-layout='interior'] .hero-actions {
+  padding-top: 24px;
+}
+
+/* ── Connector ────────────────────────────────────────────── */
+html[data-layout='interior'] .connector {
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--i-gold) 40%,
+    var(--i-gold) 60%,
+    transparent
+  );
+}
+
+html[data-layout='interior'] .connector::before,
+html[data-layout='interior'] .connector::after {
+  border-color: var(--i-gold);
+}
+
+/* ── Section cards ────────────────────────────────────────── */
+html[data-layout='interior'] .section-card {
+  background: var(--i-page);
+  border: 1px solid var(--i-line);
+  border-radius: var(--i-radius);
+  padding: clamp(1.75rem, 4vw, 3.5rem);
+  box-shadow: 0 2px 12px rgba(51, 51, 51, 0.04);
+}
+
+/* The kit alternates white and sand bands down the page. */
+html[data-layout='interior'] .section-card:nth-of-type(even) {
+  background: var(--i-sand);
+}
+
+html[data-layout='interior'] .section-card:hover {
+  border-color: var(--i-gold);
+}
+
+html[data-layout='interior'] .section-card::before {
+  background: linear-gradient(90deg, transparent, var(--i-gold) 50%, transparent);
+}
+
+html[data-layout='interior'] .section-card h2 {
+  font-size: clamp(1.55rem, 3vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: center;
+  color: var(--i-ink);
+  margin-bottom: 0;
+}
+
+html[data-layout='interior'] .section-card h2::after {
+  content: '';
+  display: block;
+  width: 3.5rem;
+  height: 3px;
+  margin: 0.9rem auto 1.75rem;
+  border-radius: 2px;
+  background: var(--i-gold);
+}
+
+html[data-layout='interior'] .section-card p {
+  color: var(--i-muted);
+  font-weight: 400;
+}
+
+html[data-layout='interior'] .section-card h1 {
+  font-size: clamp(1.7rem, 3.5vw, 2.4rem);
+  color: var(--i-ink);
+  text-align: center;
+}
+
+/* ── Experience ───────────────────────────────────────────── */
+html[data-layout='interior'] .exp-entry {
+  border-left: 2px solid var(--i-gold);
+  padding-left: 1.5rem;
+}
+
+html[data-layout='interior'] .exp-entry h3 {
+  color: var(--i-ink);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  font-size: 1.05rem;
+}
+
+html[data-layout='interior'] .exp-meta {
+  color: var(--i-muted);
+}
+
+html[data-layout='interior'] .exp-points li {
+  color: var(--i-muted);
+  font-weight: 400;
+}
+
+html[data-layout='interior'] .exp-points strong {
+  color: var(--i-ink);
+  font-weight: 600;
+}
+
+/* ── Imagery ──────────────────────────────────────────────── */
+html[data-layout='interior'] .section-img {
+  filter: none;
+  border: 0;
+  border-radius: var(--i-radius);
+}
+
+html[data-layout='interior'] .card-decoration {
+  color: var(--i-gold);
+}
+
+html[data-layout='interior'] .photo-figure figcaption {
+  color: var(--i-muted);
+  font-style: normal;
+}
+
+/* ── Breadcrumb ───────────────────────────────────────────── */
+html[data-layout='interior'] .breadcrumb {
+  color: var(--i-muted);
+}
+
+html[data-layout='interior'] .breadcrumb [aria-current='page'] {
+  color: var(--i-ink);
+}
+
+/* ── "See the full …" link ────────────────────────────────── */
+html[data-layout='interior'] .section-more {
+  text-align: center;
+}
+
+html[data-layout='interior'] .section-more a {
+  color: var(--i-gold-ink);
+  border-bottom-color: var(--i-gold);
+  font-weight: 600;
+}
+
+/* ── Projects: a card grid, the way the kit lays products out ── */
+html[data-layout='interior'] .project-group-title {
+  color: var(--i-ink);
+  border-bottom-color: var(--i-line);
+  letter-spacing: 0.08em;
+  font-size: 1rem;
+}
+
+html[data-layout='interior'] .project-meta {
+  color: var(--i-muted);
+  opacity: 1;
+}
+
+html[data-layout='interior'] .project-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1.25rem;
+}
+
+html[data-layout='interior'] .project-list li {
+  background: var(--i-card);
+  border: 0;
+  border-radius: var(--i-radius);
+  padding: 1.1rem 1.25rem 1.35rem;
+  color: var(--i-muted);
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+html[data-layout='interior'] .project-list li:hover {
+  background: var(--i-sand-2);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(51, 51, 51, 0.1);
+}
+
+html[data-layout='interior'] .project-list a {
+  color: var(--i-gold-ink);
+  font-weight: 600;
+}
+
+html[data-layout='interior'] .project-desc {
+  color: var(--i-muted);
+}
+
+/* ── Inline code ──────────────────────────────────────────── */
+html[data-layout='interior'] code {
+  background: var(--i-card);
+  border-color: var(--i-line);
+  color: var(--i-ink);
+}
+
+/* ── Tooltip image ────────────────────────────────────────── */
+html[data-layout='interior'] .img-tooltip {
+  color: var(--i-ink);
+  border-bottom-color: var(--i-gold);
+}
+
+html[data-layout='interior'] .img-tooltip .tooltip-img {
+  background: #ffffff;
+  border-color: var(--i-line);
+  box-shadow: 0 10px 24px rgba(51, 51, 51, 0.14);
+}
+
+/* ── Contact form ─────────────────────────────────────────── */
+html[data-layout='interior'] .form-field label {
+  color: var(--i-muted);
+  letter-spacing: 0.08em;
+}
+
+html[data-layout='interior'] .form-field input,
+html[data-layout='interior'] .form-field textarea {
+  background: #ffffff;
+  border: 1px solid var(--i-field-line);
+  border-radius: var(--i-radius);
+  color: var(--i-ink);
+}
+
+html[data-layout='interior'] .form-field input::placeholder,
+html[data-layout='interior'] .form-field textarea::placeholder {
+  color: #6f6a62;
+}
+
+html[data-layout='interior'] .form-field input:focus,
+html[data-layout='interior'] .form-field textarea:focus {
+  border-color: var(--i-gold-ink);
+  box-shadow: 0 0 0 3px rgba(184, 142, 47, 0.2);
+}
+
+html[data-layout='interior'] .form-error {
+  color: #b3261e;
+}
+
+/* ── Buttons ──────────────────────────────────────────────── */
+html[data-layout='interior'] .btn {
+  border-radius: 0;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 0.8rem 1.9rem;
+}
+
+html[data-layout='interior'] .btn-primary {
+  background: var(--i-gold-ink);
+  border-color: var(--i-gold-ink);
+  color: #ffffff;
+}
+
+html[data-layout='interior'] .btn-primary:hover,
+html[data-layout='interior'] .btn-primary:active {
+  background: var(--i-gold-ink-hover);
+  border-color: var(--i-gold-ink-hover);
+}
+
+html[data-layout='interior'] .btn-outlined {
+  background: transparent;
+  color: var(--i-gold-ink);
+  border-color: var(--i-gold-ink);
+}
+
+html[data-layout='interior'] .btn-outlined:hover {
+  background: var(--i-gold-ink);
+  color: #ffffff;
+}
+
+/* ── Social icons ─────────────────────────────────────────── */
+html[data-layout='interior'] .social-icons {
+  justify-content: center;
+}
+
+html[data-layout='interior'] .social-icons a {
+  border-color: var(--i-line);
+  border-radius: 50%;
+  color: var(--i-muted);
+}
+
+html[data-layout='interior'] .social-icons a:hover {
+  background: var(--i-cream);
+  border-color: var(--i-gold);
+  color: var(--i-gold-ink);
+}
+
+/* ── Footer ───────────────────────────────────────────────── */
+html[data-layout='interior'] #footer {
+  background: var(--i-sand);
+  border-top: 1px solid var(--i-line);
+  color: var(--i-muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+html[data-layout='interior'] #footer a {
+  color: var(--i-gold-ink);
+}
+
+/* ── Singularity page (its own inline <style> is dark-themed) ── */
+html[data-layout='interior'] .metric-item {
+  background: var(--i-card);
+  border: 1px solid var(--i-line);
+}
+
+html[data-layout='interior'] .metric-value {
+  color: var(--i-gold-ink);
+}
+
+html[data-layout='interior'] .metric-label {
+  color: var(--i-muted);
+  opacity: 1;
+}
+
+html[data-layout='interior'] .btn-singularity {
+  background: var(--i-gold-ink);
+  color: #ffffff;
+  border-radius: 0;
+}
+
+html[data-layout='interior'] .singularity-note {
+  color: var(--i-muted);
+  opacity: 1;
+}
+
+/* ── Narrow screens ───────────────────────────────────────── */
+@media (max-width: 760px) {
+  html[data-layout='interior'] .hero {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  html[data-layout='interior'] .hero > * {
+    width: 100%;
+  }
+
+  html[data-layout='interior'] .project-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Reduced motion ───────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html[data-layout='interior'] .project-list li:hover {
+    transform: none;
+  }
+}

@@ -372,8 +372,8 @@ FILES TO SYNC:
     - robots.txt (search engine crawler instructions)
     - sitemap.xml (URL index referenced from robots.txt)
     - humans.txt (team and technology credits)
-    - styles/ (v2 CSS: v2.css)
-    - scripts/ (v2 JS modules: v2.js)
+    - styles/ (v2 CSS: v2.css, plus one layout-<id>.css per alternate layout)
+    - scripts/ (v2 JS modules: v2.js, layouts.js)
     - favicon.svg
     - assets/css/ (CSS stylesheets and FontAwesome)
     - assets/webfonts/ (FontAwesome web fonts)

@@ -78,6 +78,7 @@ export default {
       displayName: 'integration',
       testMatch: [
         '**/__tests__/html_functionality.test.js',
+        '**/__tests__/layouts.test.js',
         '**/__tests__/project_navigation.test.js',
         '**/__tests__/shell_integration.test.js',
       ],

@@ -44,22 +44,85 @@ The site is a **static HTML5 personal portfolio** (`src/index.html`) with no bui
 
 Its leftovers went with it on 2026-10-20: `src/assets/sass` (132 KB) and `src/assets/js` (120 KB — `jquery.min.js`, `util.js` and a `main.js` whose header reads *"Dimension by HTML5 UP"*) were deleted, and `sync_to_staging.sh` lost the nine places that copied, verified or counted them.
 
-⚠️ **`src/assets/webfonts` (2.9 MB) is NOT a leftover**, however much it looks like one: `assets/css/fontawesome-all.min.css`, which v2 does load, references `../webfonts/fa-{brands,regular,solid}`. Deleting it breaks every icon on the site. 📌 **The only thing v2 loads out of `assets/` is that one FontAwesome stylesheet** — 16 references, measured, including the `<noscript>` fallback. `assets/css/main.css` and `assets/css/noscript.css` were the last v1 leftovers and were deleted on 2026-10-20 (v1.1.34), leaving `assets/` as exactly what v2 needs: one stylesheet and its webfonts. ⚠️ **There used to be a second `main.css` at `src/styles/main.css`** — a different file from the `assets/css` one, and a standing trap for anything that greps by filename. It and `src/components/` were deleted on 2026-10-20 as a measured dead chain: nothing in `src/` referenced `components/`, neither v2 page loaded it, `sync_to_staging.sh` never copied it, and those four files plus the deleted `index.old.html` were the only referrers `styles/main.css` had. `src/styles/` now holds `v2.css` alone — the stylesheet both pages actually load.
+⚠️ **`src/assets/webfonts` (2.9 MB) is NOT a leftover**, however much it looks like one: `assets/css/fontawesome-all.min.css`, which v2 does load, references `../webfonts/fa-{brands,regular,solid}`. Deleting it breaks every icon on the site. 📌 **The only thing v2 loads out of `assets/` is that one FontAwesome stylesheet** — 16 references, measured, including the `<noscript>` fallback. `assets/css/main.css` and `assets/css/noscript.css` were the last v1 leftovers and were deleted on 2026-10-20 (v1.1.34), leaving `assets/` as exactly what v2 needs: one stylesheet and its webfonts. ⚠️ **There used to be a second `main.css` at `src/styles/main.css`** — a different file from the `assets/css` one, and a standing trap for anything that greps by filename. It and `src/components/` were deleted on 2026-10-20 as a measured dead chain: nothing in `src/` referenced `components/`, neither v2 page loaded it, `sync_to_staging.sh` never copied it, and those four files plus the deleted `index.old.html` were the only referrers `styles/main.css` had. `src/styles/` held `v2.css` alone until the layout system landed; it now holds that plus one stylesheet per alternate layout (`layout-interior.css`). See **Multi-layout** below before adding anything else there.
 
-There are two language versions, both loading the same `scripts/v2.js` + `styles/v2.css`:
+There are two language versions, both loading the same `scripts/v2.js` + `styles/v2.css` + `styles/layout-interior.css`:
 - `src/index.html` — **primary**, Portuguese (pt-BR); the canonical portfolio.
 - `src/en/index.html` — English; doubles as the Singularity investor-facing landing for the `ai_workflow` mission. See `CONTEXT.md` for the domain glossary (Mission, Singularity section, Fund request, etc.) — use that terminology when editing `/en/`.
 
 Key source layers under `src/`:
 - `index.html` — single-page portfolio with sections: Intro, Projetos, About, Contact
-- `scripts/v2.js` — the script actually loaded by both pages; vanilla ES module handling random background rotation and contact-form UX (no jQuery). The contact form posts via Formspree (`@formspree/ajax` loaded from unpkg).
+- `scripts/v2.js` — the script actually loaded by every page; vanilla ES module handling random background rotation and contact-form UX (no jQuery), and the entrypoint that calls `initLayouts()`. The contact form posts via Formspree (`@formspree/ajax` loaded from unpkg).
+- `scripts/layouts.js` — the layout registry and switcher (see **Multi-layout** below)
 - `scripts/main.mjs` — modular smooth-scroll + contact-form helpers, exercised by `main.test.js`; not currently referenced by either HTML page (kept for testing/backward compatibility).
 - `scripts/initialization/InitializationUtilities.js` — utility helpers tested by `InitializationUtilities.test.js`
-- `styles/v2.css` — custom CSS for v2 layout, and the only file left in `styles/`
+- `styles/v2.css` — custom CSS for the default v2 layout; the base every layout builds on
+- `styles/layout-interior.css` — the Interior layout's overrides, inert unless selected
 - `assets/` — FontAwesome CSS (`css/fontawesome-all.min.css`, the one asset v2 loads) and its `webfonts/`. Nothing else: the SASS sources, the jQuery JS and the template's `main.css`/`noscript.css` all went with v1.
 - `pages/` — HTML redirect stubs (`music-in-numbers.html`, `guia-turistico.html`, `monitora-vagas.html`) that forward visitors into sibling project directories via `<meta http-equiv="refresh">` or `window.location`
 - `images/` — static images (bg.jpg + personal photos rotated as background)
 - LLM/SEO metadata served from the domain root: `llms.txt`, `llms-full.txt`, `robots.txt`, `humans.txt`, `ads.txt` (Google AdSense), `favicon.svg`
+
+### Multi-layout (one markup, several looks)
+
+Every page serves **one** set of markup and picks its look at runtime. There is
+no per-layout HTML, and there must not be: eight pages already duplicate their
+`<head>`, and a second copy of the body would be the thing that rots.
+
+How it hangs together:
+
+- `styles/v2.css` is the base and the default. It loads unconditionally.
+- Each alternate layout is one stylesheet, `styles/layout-<id>.css`, in which
+  **every selector is scoped to `html[data-layout='<id>']`**. That scope is what
+  makes it inert when it is not selected — which is why all layouts can be
+  linked at once and the switch needs no reload and no second request. It also
+  lifts specificity above `v2.css`, so the order of the `<link>` tags is
+  irrelevant. `layouts.test.js` enforces the scope on every rule.
+- Most of an alternate sheet is just re-pointing v2's own tokens
+  (`--color-bg`, `--color-primary`, `--font-sans`, …); the rest catches the
+  places `v2.css` hardcodes an `rgba(255,255,255,…)`.
+- `scripts/layouts.js` owns the registry (`LAYOUTS`), resolution, persistence
+  (`localStorage['mpb:layout']`), and the `<select>` it mounts in `#top-bar`.
+  `v2.js` calls `initLayouts()` on DOMContentLoaded.
+- ⚠️ Every page also carries a **tiny inline boot script in `<head>`** that sets
+  `data-layout` before first paint. Without it a returning visitor sees the dark
+  default flash before the module runs. It is inlined (not a file) so it costs
+  no blocking request, which means eight byte-identical copies —
+  `layouts.test.js` is what keeps them identical, and it asserts the storage key
+  matches the one the module exports. **Change the key in one place and you must
+  change it in both.**
+- The boot script deliberately does **not** know the registry: it accepts any
+  `^[a-z0-9-]+$` id and leaves `layouts.js` to downgrade an unknown one. That is
+  why adding a layout touches no HTML beyond its `<link>`.
+- `?layout=<id>` overrides the stored choice **and is persisted** — a layout
+  link is a request to switch, not a one-page preview; without that, following
+  any nav link snaps back to the default mid-visit.
+- `v2.js` publishes the rotating background photo it picked as `--bg-photo` on
+  `<html>`, so a layout can reuse the same image without a second download. The
+  Interior layout paints it as a hero banner rather than a full-page wash.
+
+**Adding a layout**: an entry in `LAYOUTS` (id, `pt`/`en` labels), a
+`styles/layout-<id>.css` scoped to its id, and a `<link>` to it in all eight
+pages' `<head>`. Nothing else — `layouts.test.js` and the accessibility suite
+both read `LAYOUTS`, so the new layout is held to the same bar automatically.
+
+#### The Interior layout
+
+Derived from the Figma "eCommerce Website | UI KIT | Interior Landing Page"
+community kit. Palette read out of that file, not guessed: primary `#b88e2f`,
+hero card `#fff3e3` at a 10px radius, page `#f5f5f5`, Poppins throughout.
+
+⚠️ **The kit is not WCAG AA and this site runs axe + pa11y in CI.** `#b88e2f` is
+3.02:1 on white and 2.76:1 on its own cream card, and the kit sets white text on
+it. So the hue is split: `--i-gold` (`#b88e2f`) for decoration only — rules,
+borders, emblems, hovers, where 3:1 non-text contrast is the bar — and
+`--i-gold-ink` (`#7d5f1c`) for anything that is or carries text. Collapsing the
+two back into one gold reproduces the kit faithfully and fails the a11y suite on
+every page; that has been checked.
+
+The hero banner is assembled from `.hero`'s **own children** (each one a cream
+row, zero margin so the rows meet edge to edge) rather than from a wrapper
+element, specifically so the markup stays identical across layouts.
 
 ### Sibling projects (not git submodules)
 
