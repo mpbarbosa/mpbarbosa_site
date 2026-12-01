@@ -219,21 +219,22 @@ Legacy submodule helper scripts (`pull_all_submodules.sh`, `push_all_submodules.
 
 ### Reaching the prod host (SSH does not work — use SSM)
 
-The production host is EC2 instance `i-0ca13c62d0d9d0d00` ("WebServer", Ubuntu
-24.04, sa-east-1, `18.229.20.196`). Deploys run **on that host**, so anything in
-this section assumes you are logged into it.
+The production host is Lightsail instance **host-c** (sa-east-1, static IP
+`54.232.65.219`), registered with SSM as hybrid managed node
+**`mi-08b81ea9a80eda757`**, since the cutover of 2026-11-30. Deploys run **on
+that host**, so anything in this section assumes you are logged into it. The old
+EC2 host `i-0ca13c62d0d9d0d00` ("Host A", `18.229.20.196`) is retired and due to be stopped
+on 2026-12-02 and terminated on 2026-12-07. Do not target it.
 
-**SSH is not a usable path.** The instance has **no EC2 key pair attached**
-(`KeyName: null`), so `authorized_keys` was populated by hand and there is no
-`.pem` to fall back on. `ssh mpbarbosa.com` also picks up your local username;
-the only account on the box is `ubuntu`. Both `mpb@` and `ubuntu@` currently
-fail with `Permission denied (publickey)`.
+**SSH is not a usable path.** host-c's `authorized_keys` holds only the
+Lightsail default key, not `web_server.ppk`, and port 22 is restricted. The
+only account on the box is `ubuntu`.
 
 Use SSM instead — it needs no key and no inbound port 22, because the agent
 dials out:
 
 ```bash
-AWS_PROFILE=mpb aws ssm start-session --target i-0ca13c62d0d9d0d00
+AWS_PROFILE=mpb aws ssm start-session --target mi-08b81ea9a80eda757
 ```
 
 SSM sessions run as **root**, so scripts invoked this way must not expect
