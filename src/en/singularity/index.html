@@ -29,11 +29,11 @@
     <link rel="canonical" href="https://mpbarbosa.com/en/singularity/" />
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
 
-    <!-- Google Fonts: Inter + Montserrat -->
+    <!-- Google Fonts: Inter + Montserrat (v2) + Poppins (interior layout) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Montserrat:wght@600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Montserrat:wght@600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
@@ -51,6 +51,24 @@
 
     <!-- v2 styles -->
     <link rel="stylesheet" href="../../styles/v2.css" />
+
+    <!-- Alternate layouts: inert until <html> carries a matching data-layout -->
+    <link rel="stylesheet" href="../../styles/layout-interior.css" />
+
+    <!-- Layout boot. Applies the stored layout before first paint, so a
+         returning visitor never sees the default flash first. Mirrors
+         scripts/layouts.js: the storage key is shared, keep the two in step. -->
+    <script>
+      try {
+        var mpbLayout =
+          new URL(location.href).searchParams.get('layout') || localStorage.getItem('mpb:layout');
+        if (mpbLayout && /^[a-z0-9-]+$/.test(mpbLayout) && mpbLayout !== 'v2') {
+          document.documentElement.setAttribute('data-layout', mpbLayout);
+        }
+      } catch (e) {
+        /* No storage (private window) - the default layout is right anyway. */
+      }
+    </script>
 
     <style>
       .singularity-metrics {
@@ -194,7 +212,7 @@
           <a href="../">Portfolio (EN)</a>
           &mdash;
           <a href="../../">🇧🇷 Versão em Português</a>
-          &mdash; v1.1.37
+          &mdash; v1.1.38
         </p>
       </footer>
     </div>

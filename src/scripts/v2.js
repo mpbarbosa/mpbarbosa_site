@@ -3,6 +3,9 @@
  * No jQuery. Vanilla ES modules.
  */
 
+import { initBuildStamp } from './build-stamp.js';
+import { initLayouts } from './layouts.js';
+
 // ── Background image rotation ─────────────────────────────────────────────
 // Root-absolute so the list also resolves from /en/ and /en/singularity/,
 // which load this module as ../scripts/v2.js.
@@ -48,6 +51,10 @@ function setRandomBackground() {
     tried++;
     img.onload = () => {
       bg.style.backgroundImage = `url("${src}")`;
+      // The interior layout paints the same photo as a banner behind the hero
+      // instead of as a full-page wash, so publish the chosen file for it.
+      // Same URL, so this costs no second download.
+      document.documentElement.style.setProperty('--bg-photo', `url("${src}")`);
     };
     img.onerror = tryNext;
     img.src = src;
@@ -110,7 +117,14 @@ function initNavHighlight() {
 
 // ── Boot ──────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
+  // First: the inline boot script in <head> already set data-layout before
+  // paint, but only this module knows which ids are real. It also mounts the
+  // picker, so it has to run before anything measures the page.
+  initLayouts(document);
   setRandomBackground();
   initEntranceAnimations();
   initNavHighlight();
+  // Fire-and-forget: the stamp reads /build.json over the network, and the
+  // footer must not wait on it. initBuildStamp swallows its own failures.
+  initBuildStamp(document);
 });

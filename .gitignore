@@ -237,3 +237,7 @@ __marimo__/
 # Project-specific backup files
 # Created by sync_to_public.sh script
 
+# Local dev stamp: /build.json is written by sync_to_staging.sh into the
+# STAGING repo at step 1, never committed here. A copy under src/ is only so
+# `npm start` can show the footer stamp the live site shows.
+/src/build.json

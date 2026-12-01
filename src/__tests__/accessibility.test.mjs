@@ -16,6 +16,8 @@ import { describe, it, expect, beforeAll, afterAll } from '@jest/globals';
 import { AxePuppeteer } from 'axe-puppeteer';
 import puppeteer from 'puppeteer';
 
+import { DEFAULT_LAYOUT, LAYOUTS } from '../scripts/layouts.js';
+
 const BASE_URL = 'http://127.0.0.1:8080';
 
 // WCAG 2.1 AA. All four pages pass at this level today, so a regression here
@@ -158,6 +160,34 @@ describeIfBrowser('Accessibility Tests', () => {
       expect(focusedElement).toBeTruthy();
       expect(focusedElement.tagName).toBe('A');
     }, 30000);
+  });
+
+  // Every alternate layout, on every page. This is not belt and braces: an
+  // alternate layout repaints every colour on the site, and the kit the
+  // interior layout is drawn from is itself below AA — its gold is 3.0:1 on
+  // white and the kit puts white text on it. The palette here splits that hue
+  // into a decorative tone and a darker one for anything carrying text, and
+  // this is the check that keeps the split honest.
+  const ALTERNATE_LAYOUTS = LAYOUTS.filter((layout) => layout.id !== DEFAULT_LAYOUT);
+
+  describe.each(ALTERNATE_LAYOUTS)('$id layout', ({ id }) => {
+    it.each(PAGES)(
+      '$name passes axe',
+      async ({ path }) => {
+        const sep = path.includes('?') ? '&' : '?';
+        await open(`${path}${sep}layout=${id}`);
+
+        // Guard against the inline boot script silently not applying: without
+        // this the axe run below would be re-testing the default layout and
+        // passing for the wrong reason.
+        expect(await page.$eval('html', (el) => el.getAttribute('data-layout'))).toBe(id);
+
+        const results = await new AxePuppeteer(page).withTags(WCAG_TAGS).analyze();
+
+        expect(results.violations).toHaveLength(0);
+      },
+      30000,
+    );
   });
 
   // Homepage-only: it is the only page carrying the contact form and the

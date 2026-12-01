@@ -219,6 +219,46 @@ a.brand {
   border-color: var(--color-border-hover);
 }
 
+/* ── Layout switcher ──────────────────────────────────────── */
+/* Built by scripts/layouts.js, so it is absent until JS runs — which is
+   correct: a control that cannot do anything should not be on the page.
+   A plain <select> because it is keyboard- and screen-reader-native. */
+.layout-switcher {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.layout-switcher-select {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--round-xs);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.layout-switcher-select:hover,
+.layout-switcher-select:focus-visible {
+  border-color: var(--color-border-hover);
+  outline: none;
+}
+
+/* The popup is painted by the OS, which does not inherit the dark surface —
+   name both halves so the options are not black-on-black. */
+.layout-switcher-select option {
+  background: #1e1d1d;
+  color: #ffffff;
+}
+
 /* ── "See the full …" link out of a home section ──────────── */
 .section-more {
   margin-top: var(--space-lg);
@@ -918,4 +958,23 @@ code {
 
 #footer a:hover {
   color: var(--color-surface-var);
+}
+
+/* The commit stamp that build-stamp.js appends to the footer (it is built in
+   JS, not in the eight HTML files — see that module for why).
+
+   Two departures from the rest of the footer, both on purpose: the footer
+   uppercases its text, and a hash is read against `git log` and copy-pasted,
+   so it is shown exactly as it is; and the alpha is 0.55 rather than 0.45,
+   which is 6.1:1 on --color-bg instead of 4.4:1 — small monospace text needs
+   the margin more than the copyright line does. */
+.build-stamp {
+  margin-top: var(--space-xs);
+  color: rgba(255, 255, 255, 0.55);
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.build-stamp-sha {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }

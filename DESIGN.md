@@ -104,4 +104,51 @@ A fixed full-page element behind all content. Rotates through multiple photos vi
 This produces an 80% perceptually-dark overlay: the image reads as atmospheric texture rather than a visible photograph.
 
 ### Fonts
-Loaded from Google Fonts: `Inter` (weights 300, 400, 500, 700) and `Montserrat` (weights 600, 700, 800). Font Awesome used for social icons.
+Loaded from Google Fonts: `Inter` (weights 300, 400, 500, 700) and `Montserrat` (weights 600, 700, 800) for this layout, and `Poppins` (300, 400, 500, 600, 700) for the Interior layout below. All three come in one stylesheet request; a browser downloads only the font files the rendered text actually uses, so the unselected layout's family costs nothing. Font Awesome used for social icons.
+
+---
+
+## Alternate layouts
+
+Everything above describes **v2 / Technical Minimalist**, the default. The site serves one
+set of markup and picks its look at runtime from a `<select>` in the top bar; see the
+**Multi-layout** section of `CLAUDE.md` for the mechanism. Each alternate layout is one
+stylesheet whose every selector is scoped to `html[data-layout='<id>']`.
+
+### Interior
+
+A warm, light counterpart drawn from the Figma "eCommerce Website | UI KIT | Interior
+Landing Page" community kit. Where v2 is dark, gridded and uppercase, Interior is cream,
+centred and sentence-case.
+
+| Token | Value | Usage |
+|---|---|---|
+| `--i-gold` | `#b88e2f` | **Decoration only** — rules, borders, emblems, hover states |
+| `--i-gold-ink` | `#7d5f1c` | Anything that is or carries text — headings, links, solid buttons |
+| `--i-cream` | `#fff3e3` | The hero card |
+| `--i-sand` | `#fcf8f3` | Alternating section band, footer |
+| `--i-card` | `#f4f5f7` | Project cards |
+| `--i-ink` | `#333333` | Body headings |
+| `--i-muted` | `#666666` | Body copy, captions, meta |
+| `--i-line` | `#e4e0d9` | Card and divider borders |
+| `--i-radius` | `10px` | Cards; buttons stay square, as in the kit |
+
+`#b88e2f` and `#fff3e3` were read out of the Figma file, not matched by eye.
+
+**Why the gold is split in two.** The kit itself is below WCAG AA: `#b88e2f` is 3.02:1 on
+white and 2.76:1 on its own cream card, and the kit sets white text on it. This site gates
+on axe and pa11y, so `--i-gold` is confined to non-text use (where 3:1 is the bar) and a
+darker `--i-gold-ink` carries every piece of text. Collapsing them back into one value
+reproduces the kit exactly and fails the accessibility suite on all eight pages.
+
+### Visual language
+- **Hero**: full-bleed photo banner with a cream card floated right, built out of `.hero`'s
+  own children so no layout needs its own markup. The banner reuses the rotating `#bg`
+  photo via `--bg-photo`; those files are pre-processed greyscale, so a gold wash over the
+  top turns them into a duotone that belongs to this palette.
+- **Sections**: centred sentence-case headings with a short gold rule beneath, on cards that
+  alternate white and sand down the page.
+- **Projects**: an auto-filling card grid rather than v2's single column, echoing the kit's
+  product grid.
+- **Buttons**: square, solid gold with white text, or gold outline.
+

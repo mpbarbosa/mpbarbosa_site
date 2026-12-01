@@ -372,8 +372,8 @@ FILES TO SYNC:
     - robots.txt (search engine crawler instructions)
     - sitemap.xml (URL index referenced from robots.txt)
     - humans.txt (team and technology credits)
-    - styles/ (v2 CSS: v2.css)
-    - scripts/ (v2 JS modules: v2.js)
+    - styles/ (v2 CSS: v2.css, plus one layout-<id>.css per alternate layout)
+    - scripts/ (v2 JS modules: v2.js, layouts.js)
     - favicon.svg
     - assets/css/ (CSS stylesheets and FontAwesome)
     - assets/webfonts/ (FontAwesome web fonts)
@@ -1629,6 +1629,11 @@ execute_step_1() {
 #
 # O .git do web root nao serve: o rsync do step 2 o copia para la, mas o
 # setup_deny_dotfiles.sh faz o nginx responder 403 em dot-paths (conferido).
+#
+# Desde 2026-11-30 este arquivo tem um segundo leitor: src/scripts/build-stamp.js
+# busca /build.json no navegador e carimba "commit <sha> - <data>" no rodape de
+# toda pagina. Ou seja, os nomes dos campos aqui sao contrato -- "sha" e
+# "committedAt" (com "builtAt" de reserva) sao lidos de fora deste repo.
 write_build_stamp() {
     print_step "Writing build stamp"
 
@@ -1645,6 +1650,23 @@ write_build_stamp() {
         sha="${sha}-dirty"
     fi
 
+    # O sha completo fica SEM o sufixo -dirty: ele e um identificador, e
+    # "<40 hex>-dirty" nao e mais um sha que o git resolva. A sujeira ja esta
+    # dita no campo "sha", que e o que o rodape mostra.
+    local commit
+    commit="$(git -C "$PROJECT_ROOT" rev-parse HEAD 2>/dev/null || true)"
+    if [[ -z "$commit" && -n "${GITHUB_SHA:-}" ]]; then
+        commit="${GITHUB_SHA}"
+    fi
+    commit="${commit:-unknown}"
+
+    # committedAt e a data do COMMIT, nao do deploy: e a que faz sentido ao
+    # lado de um hash, e e com ela que o rodape se compara a um `git log`.
+    # Fica vazia sem git -- string vazia e falsy no build-stamp.js, que entao
+    # cai no builtAt.
+    local committed_at
+    committed_at="$(git -C "$PROJECT_ROOT" log -1 --date=iso-strict --format=%cd 2>/dev/null || true)"
+
     local built_at
     built_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     local stamp_file="$STAGING_DIR/build.json"
@@ -1654,9 +1676,9 @@ write_build_stamp() {
         return 0
     fi
 
-    printf '{\n  "sha": "%s",\n  "builtAt": "%s",\n  "source": "mpbarbosa_site"\n}\n' \
-        "$sha" "$built_at" > "$stamp_file"
-    print_success "Build stamp: $sha at $built_at"
+    printf '{\n  "sha": "%s",\n  "commit": "%s",\n  "committedAt": "%s",\n  "builtAt": "%s",\n  "source": "mpbarbosa_site"\n}\n' \
+        "$sha" "$commit" "$committed_at" "$built_at" > "$stamp_file"
+    print_success "Build stamp: $sha (${committed_at:-sem data de commit}) at $built_at"
 }
 
 # Execute Step 2: Public to Production
