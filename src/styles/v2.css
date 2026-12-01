@@ -959,3 +959,22 @@ code {
 #footer a:hover {
   color: var(--color-surface-var);
 }
+
+/* The commit stamp that build-stamp.js appends to the footer (it is built in
+   JS, not in the eight HTML files — see that module for why).
+
+   Two departures from the rest of the footer, both on purpose: the footer
+   uppercases its text, and a hash is read against `git log` and copy-pasted,
+   so it is shown exactly as it is; and the alpha is 0.55 rather than 0.45,
+   which is 6.1:1 on --color-bg instead of 4.4:1 — small monospace text needs
+   the margin more than the copyright line does. */
+.build-stamp {
+  margin-top: var(--space-xs);
+  color: rgba(255, 255, 255, 0.55);
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.build-stamp-sha {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}

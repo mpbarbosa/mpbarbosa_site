@@ -3,6 +3,7 @@
  * No jQuery. Vanilla ES modules.
  */
 
+import { initBuildStamp } from './build-stamp.js';
 import { initLayouts } from './layouts.js';
 
 // ── Background image rotation ─────────────────────────────────────────────
@@ -123,4 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setRandomBackground();
   initEntranceAnimations();
   initNavHighlight();
+  // Fire-and-forget: the stamp reads /build.json over the network, and the
+  // footer must not wait on it. initBuildStamp swallows its own failures.
+  initBuildStamp(document);
 });

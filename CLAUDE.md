@@ -54,6 +54,7 @@ Key source layers under `src/`:
 - `index.html` — single-page portfolio with sections: Intro, Projetos, About, Contact
 - `scripts/v2.js` — the script actually loaded by every page; vanilla ES module handling random background rotation and contact-form UX (no jQuery), and the entrypoint that calls `initLayouts()`. The contact form posts via Formspree (`@formspree/ajax` loaded from unpkg).
 - `scripts/layouts.js` — the layout registry and switcher (see **Multi-layout** below)
+- `scripts/build-stamp.js` — reads `/build.json` and stamps `commit <sha> · <date> UTC` into every page's footer (see **The build stamp** below)
 - `scripts/main.mjs` — modular smooth-scroll + contact-form helpers, exercised by `main.test.js`; not currently referenced by either HTML page (kept for testing/backward compatibility).
 - `scripts/initialization/InitializationUtilities.js` — utility helpers tested by `InitializationUtilities.test.js`
 - `styles/v2.css` — custom CSS for the default v2 layout; the base every layout builds on
@@ -123,6 +124,46 @@ every page; that has been checked.
 The hero banner is assembled from `.hero`'s **own children** (each one a cream
 row, zero margin so the rows meet edge to edge) rather than from a wrapper
 element, specifically so the markup stays identical across layouts.
+
+### The build stamp (which commit is live)
+
+Every page's footer carries a hand-written version number (`v1.1.38`) **and**,
+below it, the commit it was deployed from:
+
+```
+© MARCELO PEREIRA BARBOSA — V1.1.38
+commit e7c3baf · 2026-12-01 00:19 UTC
+```
+
+The hash is there because the hand-written number collides: on 2026-10-20 two
+different changes both wrote `v1.1.35` and git merged them without a conflict,
+because the two sides wrote the same string. Treat the hash, not the number, as
+the answer to "what is actually live?".
+
+How it works, and the two places it can break:
+
+- `sync_to_staging.sh`'s `write_build_stamp()` writes **`/build.json`** into the
+  staging root at step 1, from the SOURCE repo's HEAD: `sha` (short, `-dirty`
+  suffixed over a dirty tree), `commit` (full, never suffixed — it is an
+  identifier), `committedAt` (`git log --date=iso-strict`), `builtAt`, `source`.
+- `src/scripts/build-stamp.js` fetches that file at runtime (root-absolute, so
+  `/en/` and `/cv/` resolve it too; `cache: 'no-store'`, or it would answer
+  about an earlier deploy) and appends the line to `#footer`. ⚠️ **Those field
+  names are a contract across two repos with no import to enforce it** —
+  `build_stamp.test.js` is what holds the two ends together.
+- Every failure is silent by design: no `/build.json`, no network, no `sha` →
+  no stamp, never a broken footer. So **a missing stamp on the live site is a
+  deploy symptom**, not a cosmetic one — it means step 1 did not write the file.
+- The datetime is deliberately **not** localised: `pt-BR` renders that instant
+  as `01/12/2026, 00:19` and `en-US` as `12/1/26, 12:19 AM`, so the two language
+  versions of the same site would disagree about the day. It is written the way
+  `git log` and the deploy log write it.
+- `npm start` serves `src/`, which has **no** `build.json` (it is gitignored at
+  `/src/build.json`) — so the stamp is absent locally unless you drop one in:
+
+  ```bash
+  sha=$(git rev-parse --short HEAD); git diff --quiet HEAD || sha="${sha}-dirty"; printf '{\n  "sha": "%s",\n  "commit": "%s",\n  "committedAt": "%s",\n  "builtAt": "%s",\n  "source": "mpbarbosa_site"\n}\n' "$sha" "$(git rev-parse HEAD)" "$(git log -1 --date=iso-strict --format=%cd)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > src/build.json
+  ```
 
 ### Sibling projects (not git submodules)
 
@@ -242,6 +283,7 @@ does nothing on its own — someone has to run the installer.
 | `main.test.js` | unit | DOM behaviour in index.html |
 | `InitializationUtilities.test.js` | unit | utility helpers |
 | `fixtures/**/*.test.js` | unit | fixture-based unit tests |
+| `build_stamp.test.js` | integration | footer commit stamp + the build.json field contract |
 | `html_functionality.test.js` | integration | HTML structure / DOM |
 | `project_navigation.test.js` | integration | redirect pages, landing-page links |
 | `shell_integration.test.js` | integration | shell integration |

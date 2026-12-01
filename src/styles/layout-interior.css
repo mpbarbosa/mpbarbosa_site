@@ -558,6 +558,12 @@ html[data-layout='interior'] #footer a {
   color: var(--i-gold-ink);
 }
 
+/* .build-stamp sets its own colour in v2.css (a white alpha), so it does not
+   inherit this footer's ink and has to be re-pointed here like the rest. */
+html[data-layout='interior'] .build-stamp {
+  color: var(--i-muted);
+}
+
 /* ── Singularity page (its own inline <style> is dark-themed) ── */
 html[data-layout='interior'] .metric-item {
   background: var(--i-card);

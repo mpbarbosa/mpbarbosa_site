@@ -77,6 +77,7 @@ export default {
     {
       displayName: 'integration',
       testMatch: [
+        '**/__tests__/build_stamp.test.js',
         '**/__tests__/html_functionality.test.js',
         '**/__tests__/layouts.test.js',
         '**/__tests__/project_navigation.test.js',
