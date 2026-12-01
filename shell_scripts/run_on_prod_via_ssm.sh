@@ -5,12 +5,19 @@
 # Purpose:      Run a local shell script on the prod host via AWS SSM, without
 #               SSH. RUN THIS FROM YOUR WORKSTATION.
 #
-#               SSH to this box is not usable: the instance has no EC2 key pair
-#               (`KeyName: null`), so authorized_keys was populated by hand, and
-#               neither `mpb` nor `ubuntu` authenticates from here. SSM needs no
-#               key and no open port 22 — the agent dials out — so it is the
-#               reliable path in. SSM commands run as root, so the script being
-#               sent does not need (and should not use) sudo.
+#               The prod host is Lightsail host-c (54.232.65.219), registered
+#               with SSM as hybrid managed node mi-08b81ea9a80eda757 since the
+#               cutover of 2026-11-30. SSH is not usable from here: its
+#               authorized_keys holds only the Lightsail default key, and port
+#               22 is restricted. SSM needs no key and no open port 22 — the
+#               agent dials out — so it is the reliable path in. SSM commands
+#               run as root, so the script being sent does not need (and should
+#               not use) sudo; anything that writes the web root or a checkout
+#               must drop to its owner (ubuntu), as prod_deploy.sh does.
+#
+#               PROD_INSTANCE_ID overrides the target. The old EC2 host
+#               (i-0ca13c62d0d9d0d00, "Host A") is retired, due to be stopped on
+#               2026-12-02 and terminated on 2026-12-07.
 #
 # Usage:        AWS_PROFILE=mpb ./shell_scripts/run_on_prod_via_ssm.sh <script> [args...]
 #
@@ -36,7 +43,7 @@
 
 set -uo pipefail
 
-INSTANCE_ID="${PROD_INSTANCE_ID:-i-0ca13c62d0d9d0d00}"
+INSTANCE_ID="${PROD_INSTANCE_ID:-mi-08b81ea9a80eda757}"
 
 if [[ $# -lt 1 ]]; then
     echo "Usage: $0 <local-script> [args...]" >&2

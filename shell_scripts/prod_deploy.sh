@@ -21,6 +21,13 @@
 # ~/Documents/GitHub/mpbarbosa_site and died on line 4 as root. This one finds
 # both checkouts wherever they are.
 #
+# Why step 2 drops to the web root's owner: SSM is root, and a root step 2
+# leaves root-owned backup dirs under $PRODUCTION_DIR/.backups. The next
+# step 2 run by the owner's git_sync cron then cannot `rm -rf` them while
+# rotating backups, and aborts before the rsync: the site silently stops
+# updating. So step 2 runs as the owner of $PRODUCTION_DIR (ubuntu on
+# host-c), which also means it does not restart nginx or Node services.
+#
 # Prerequisites: aws CLI authenticated (`aws login --profile mpb`).
 
 set -uo pipefail
@@ -37,7 +44,7 @@ for arg in "$@"; do
         --on-host) ON_HOST=true ;;
         --dry-run) DRY_RUN=true ;;
         --inspect) INSPECT=true ;;
-        --help|-h) sed -n '2,28p' "${BASH_SOURCE[0]}"; exit 0 ;;
+        --help|-h) sed -n '2,/^# Prerequisites/p' "${BASH_SOURCE[0]}"; exit 0 ;;
         *) echo "Unknown option: $arg" >&2; exit 2 ;;
     esac
 done
@@ -192,8 +199,21 @@ fi
 STEP2_ARGS=(--step2 --production-dir "$PRODUCTION_DIR")
 [ "$DRY_RUN" = true ] && STEP2_ARGS+=(--dry-run)
 
-echo "==> Step 2: staging -> $PRODUCTION_DIR"
-"$SITE_DIR/shell_scripts/sync_to_staging.sh" "${STEP2_ARGS[@]}"
+STEP2_CMD=("$SITE_DIR/shell_scripts/sync_to_staging.sh" "${STEP2_ARGS[@]}")
+STEP2_OWNER="$(stat -c '%U' "$PRODUCTION_DIR" 2>/dev/null || echo root)"
+if [ "$(id -u)" -eq 0 ] && [ "$STEP2_OWNER" != "root" ]; then
+    # See the header: a root step 2 breaks the owner's next cron run.
+    if ! id "$STEP2_OWNER" >/dev/null 2>&1 \
+        || ! sudo -u "$STEP2_OWNER" -H test -x "${STEP2_CMD[0]}"; then
+        echo "ERROR: $PRODUCTION_DIR is owned by $STEP2_OWNER, who cannot run" >&2
+        echo "       ${STEP2_CMD[0]}. Refusing to run step 2 as root instead." >&2
+        exit 1
+    fi
+    STEP2_CMD=(sudo -u "$STEP2_OWNER" -H "${STEP2_CMD[@]}")
+fi
+
+echo "==> Step 2: staging -> $PRODUCTION_DIR (as $STEP2_OWNER)"
+"${STEP2_CMD[@]}"
 status=$?
 
 if [ "$status" -eq 0 ] && [ "$DRY_RUN" = false ]; then

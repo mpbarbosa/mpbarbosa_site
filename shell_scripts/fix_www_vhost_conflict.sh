@@ -85,7 +85,7 @@ if [[ ! -f "${MAIN_VHOST}" ]]; then
     echo "" >&2
     echo "  ssh ubuntu@${CANONICAL}          # note: user is 'ubuntu', not your local name" >&2
     echo "  # or, needing no SSH key and no open port 22:" >&2
-    echo "  AWS_PROFILE=mpb aws ssm start-session --target i-0ca13c62d0d9d0d00" >&2
+    echo "  AWS_PROFILE=mpb aws ssm start-session --target mi-08b81ea9a80eda757" >&2
     echo "" >&2
     echo "Copy this script over first if it is not already there:" >&2
     echo "  scp $(basename "${BASH_SOURCE[0]}") ubuntu@${CANONICAL}:~/" >&2
