@@ -98,9 +98,12 @@ How it hangs together:
 - `?layout=<id>` overrides the stored choice **and is persisted** — a layout
   link is a request to switch, not a one-page preview; without that, following
   any nav link snaps back to the default mid-visit.
-- `v2.js` publishes the rotating background photo it picked as `--bg-photo` on
-  `<html>`, so a layout can reuse the same image without a second download. The
-  Interior layout paints it as a hero banner rather than a full-page wash.
+- A layout that wants a photo ships its own. `v2.js` used to publish the
+  rotating photo it picked as `--bg-photo` for the Interior banner to reuse;
+  that was removed once Interior got `images/interior-hero.webp`, because the
+  files in `images/bg/` are **pre-processed greyscale sized to sit at 6%
+  opacity** behind v2 and read as a smear at banner scale. Reaching for one of
+  them as a hero image is the trap; `--bg-photo` no longer exists.
 
 **Adding a layout**: an entry in `LAYOUTS` (id, `pt`/`en` labels), a
 `styles/layout-<id>.css` scoped to its id, and a `<link>` to it in all eight
