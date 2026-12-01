@@ -398,6 +398,204 @@ describe('Shell Scripts Functionality', () => {
     });
   });
 
+  // Deploys were not reaching returning visitors: the server sent no
+  // Cache-Control, so browsers held a stale scripts/v2.js on heuristic
+  // freshness. See shell_scripts/nginx/mpbarbosa-cache-control.conf.
+  describe('Cache-Control policy (nginx)', () => {
+    const snippetPath = path.join(shellScriptsDir, 'nginx', 'mpbarbosa-cache-control.conf');
+    const installerPath = path.join(shellScriptsDir, 'setup_cache_control.sh');
+    const snippet = fs.readFileSync(snippetPath, 'utf8');
+    const installer = fs.readFileSync(installerPath, 'utf8');
+
+    test('installer is executable and parses', () => {
+      expect(checkScriptExecutable(installerPath)).toBe(true);
+      expect(spawnSync('bash', ['-n', installerPath]).status).toBe(0);
+    });
+
+    test('installer embeds the repo snippet byte for byte', () => {
+      // run_on_prod_via_ssm.sh ships the installer alone, so it carries its own copy.
+      const embedded = installer.match(/cat <<'SNIPPET'\n([\s\S]*?\n)SNIPPET\n/);
+      expect(embedded).not.toBeNull();
+      expect(embedded[1]).toBe(snippet);
+    });
+
+    test('the default is a server-level add_header, not a location', () => {
+      // A regex location would have to match `/` to cover the directory
+      // indexes, and that out-ranks the vhost's own `location / { try_files }`.
+      const body = snippet.replace(/^#.*$/gm, '');
+      expect(body).toMatch(/^add_header Cache-Control "no-cache" always;$/m);
+      // That line must sit at top level: nothing opens a block before it.
+      expect(body.slice(0, body.indexOf('add_header'))).not.toContain('{');
+    });
+
+    test('everything a deploy rewrites revalidates; fonts and images are held', () => {
+      const held = [
+        ...snippet.matchAll(
+          /location ~\* (\S+) \{\n\s+add_header Cache-Control "([^"]+)" always;\n\}/g,
+        ),
+      ];
+      expect(held).toHaveLength(2);
+      held.forEach(([, , value]) => expect(value).toMatch(/^public, max-age=\d+$/));
+
+      const isHeld = (uri) => held.some(([, pattern]) => new RegExp(pattern, 'i').test(uri));
+
+      [
+        '/assets/webfonts/fa-solid-900.woff2',
+        '/assets/webfonts/fa-brands-400.ttf',
+        '/images/bg/bg.webp',
+        '/favicon.svg',
+      ].forEach((uri) => expect([uri, isHeld(uri)]).toEqual([uri, true]));
+
+      // These change on a deploy and must fall through to the no-cache default.
+      // scripts/v2.js keeping its name across releases is the whole reason.
+      [
+        '/',
+        '/en/',
+        '/index.html',
+        '/scripts/v2.js',
+        '/scripts/build-stamp.js',
+        '/scripts/layouts.js',
+        '/styles/v2.css',
+        '/styles/layout-interior.css',
+        '/build.json',
+        '/llms.txt',
+      ].forEach((uri) => expect([uri, isHeld(uri)]).toEqual([uri, false]));
+    });
+
+    describe('installer --dry-run against a scratch nginx dir', () => {
+      let scratch;
+      let nginxDir;
+      let webRoot;
+
+      // Only the `command -v nginx` pre-flight needs a binary; --dry-run never runs it.
+      const dryRun = () =>
+        spawnSync('bash', [installerPath, '--dry-run'], {
+          encoding: 'utf8',
+          env: {
+            ...process.env,
+            PATH: `${path.join(scratch, 'bin')}:${process.env.PATH}`,
+            NGINX_DIR: nginxDir,
+            WEB_ROOT: webRoot,
+            BACKUP_DIR: scratch,
+          },
+        });
+
+      const enable = (name, content) => {
+        const file = path.join(nginxDir, 'sites-available', name);
+        fs.writeFileSync(file, content);
+        fs.symlinkSync(file, path.join(nginxDir, 'sites-enabled', name));
+        return file;
+      };
+
+      beforeEach(() => {
+        scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'cache-control-'));
+        nginxDir = path.join(scratch, 'nginx');
+        webRoot = '/var/www/mpbarbosa.com';
+        fs.mkdirSync(path.join(scratch, 'bin'));
+        fs.writeFileSync(path.join(scratch, 'bin', 'nginx'), '#!/bin/sh\nexit 0\n', {
+          mode: 0o755,
+        });
+        fs.mkdirSync(path.join(nginxDir, 'sites-available'), { recursive: true });
+        fs.mkdirSync(path.join(nginxDir, 'sites-enabled'));
+      });
+
+      afterEach(() => {
+        fs.rmSync(scratch, { recursive: true, force: true });
+      });
+
+      test('adds the include to the block serving the web root, and changes nothing', () => {
+        const vhost = enable(
+          'mpbarbosa.com',
+          'server {\n    server_name mpbarbosa.com;\n    root /var/www/mpbarbosa.com;\n}\n',
+        );
+        const before = fs.readFileSync(vhost, 'utf8');
+        enable('other', 'server {\n    root /var/www/other;\n}\n');
+
+        const result = dryRun();
+
+        expect(result.status).toBe(0);
+        expect(result.stdout).toContain(
+          '1 server block(s) serve /var/www/mpbarbosa.com; adding the include to 1',
+        );
+        expect(result.stdout).not.toContain('sites-available/other:');
+        expect(result.stdout).toContain('--dry-run: stopping before any change.');
+        expect(fs.readFileSync(vhost, 'utf8')).toBe(before);
+        expect(fs.existsSync(path.join(nginxDir, 'snippets'))).toBe(false);
+      });
+
+      test('goes first in a block that has no deny-dotfiles include', () => {
+        enable('plain', 'server {\n    root /var/www/mpbarbosa.com;\n}\n');
+
+        const result = dryRun();
+
+        expect(result.status).toBe(0);
+        expect(result.stdout).toMatch(
+          /server \{\n[^\n]*\+\s+include[^\n]*mpbarbosa-cache-control\.conf;/,
+        );
+      });
+
+      // Regex locations are tried in order of appearance, and the image rule in
+      // this snippet matches /.claude/logo.svg. Dot-paths are refused either way
+      // by deny-dotfiles' server-level `if` (measured on nginx 1.28.3), but the
+      // order still decides the `rewrite ... last` case its `location` covers.
+      test('goes AFTER an existing deny-dotfiles include', () => {
+        enable(
+          'withdeny',
+          [
+            'server {',
+            '    include /etc/nginx/snippets/mpbarbosa-deny-dotfiles.conf;',
+            '    root /var/www/mpbarbosa.com;',
+            '}',
+            '',
+          ].join('\n'),
+        );
+
+        const result = dryRun();
+
+        expect(result.status).toBe(0);
+        expect(result.stdout).toMatch(
+          /include[^\n]*mpbarbosa-deny-dotfiles\.conf;\n[^\n]*\+\s+include[^\n]*mpbarbosa-cache-control\.conf;/,
+        );
+      });
+
+      test('is idempotent when the block already includes the snippet', () => {
+        enable(
+          'done',
+          [
+            'server {',
+            '    include /etc/nginx/snippets/mpbarbosa-cache-control.conf;',
+            '    root /var/www/mpbarbosa.com;',
+            '}',
+            '',
+          ].join('\n'),
+        );
+
+        const result = dryRun();
+
+        expect(result.status).toBe(0);
+        expect(result.stdout).toContain('already include the snippet');
+      });
+
+      test('refuses a one-line block', () => {
+        enable('oneline', 'server { listen 80; root /var/www/mpbarbosa.com; }\n');
+
+        const result = dryRun();
+
+        expect(result.status).toBe(1);
+        expect(result.stderr).toContain('opens and closes on one line');
+      });
+
+      test('refuses to run where no enabled vhost serves the web root', () => {
+        enable('other', 'server {\n    root /var/www/other;\n}\n');
+
+        const result = dryRun();
+
+        expect(result.status).toBe(1);
+        expect(result.stderr).toContain('MUST RUN ON THE PROD HOST');
+      });
+    });
+  });
+
   describe('check_prod_deploy.sh', () => {
     const checkPath = path.join(shellScriptsDir, 'check_prod_deploy.sh');
 
