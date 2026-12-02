@@ -129,11 +129,12 @@ describeStaging('Staging content — production readiness', () => {
       expect(content).toContain('Disponível para posições sênior');
     });
 
-    test('index.html should link both products in production', () => {
+    test('index.html should link the three products in production', () => {
       if (!stagingInSync) return;
       const content = readStaging('index.html');
       expect(content).toContain('https://brasileirao.mpbarbosa.com');
       expect(content).toContain('https://copa2026.mpbarbosa.com');
+      expect(content).toContain('https://guia.mpbarbosa.com');
     });
 
     test('index.html should name the AI coding agents it is built with', () => {
@@ -315,11 +316,12 @@ describeStaging('Staging content — production readiness', () => {
       expect(content).toContain('https://mpbarbosa.com/cv/');
     });
 
-    test('llms.txt should list both products in production', () => {
+    test('llms.txt should list the three products in production', () => {
       if (!stagingInSync) return;
       const content = readStaging('llms.txt');
       expect(content).toContain('https://brasileirao.mpbarbosa.com');
       expect(content).toContain('https://copa2026.mpbarbosa.com');
+      expect(content).toContain('https://guia.mpbarbosa.com');
     });
 
     test('llms.txt should still list ai_workflow as a project', () => {
@@ -347,11 +349,13 @@ describeStaging('Staging content — production readiness', () => {
       expect(content).toContain('Universidade Presbiteriana Mackenzie');
     });
 
-    test('llms-full.txt should detail both products in production', () => {
+    test('llms-full.txt should detail the three products in production', () => {
       if (!stagingInSync) return;
       const content = readStaging('llms-full.txt');
       expect(content).toContain('Portal Brasileirão');
       expect(content).toContain('Agora na Copa 2026');
+      expect(content).toContain('Guia Turístico');
+      expect(content).toContain('https://guia.mpbarbosa.com');
       expect(content).toContain('Dixon-Coles');
       expect(content).toContain('Playwright');
     });

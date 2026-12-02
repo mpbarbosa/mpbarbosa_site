@@ -105,13 +105,18 @@ describe('Project Navigation Integration Tests', () => {
   });
 
   describe('Project Redirect Pages Structure', () => {
+    // `target` em vez de `../${project}`: os stubs encaminhavam todos para um
+    // diretório irmão, mas o Guia Turístico passou a ser produto em produção no
+    // seu próprio subdomínio. O destino de cada stub fica explícito aqui para que
+    // a asserção continue exata — afrouxá-la para "contém qualquer coisa" deixaria
+    // de guardar o que guarda.
     const redirectPages = [
-      { file: 'music-in-numbers.html', project: 'music_in_numbers' },
-      { file: 'guia-turistico.html', project: 'guia_js' },
-      { file: 'monitora-vagas.html', project: 'monitora_vagas' },
+      { file: 'music-in-numbers.html', target: '../music_in_numbers' },
+      { file: 'guia-turistico.html', target: 'https://guia.mpbarbosa.com' },
+      { file: 'monitora-vagas.html', target: '../monitora_vagas' },
     ];
 
-    redirectPages.forEach(({ file, project }) => {
+    redirectPages.forEach(({ file, target }) => {
       describe(`${file} redirect page`, () => {
         let pageContent;
 
@@ -131,7 +136,7 @@ describe('Project Navigation Integration Tests', () => {
           expect(pageContent).toMatch(/http-equiv="refresh"/i);
         });
 
-        test('should have meta refresh redirect to project', () => {
+        test('should have meta refresh redirect to its target', () => {
           if (!pageContent) {
             return;
           }
@@ -141,17 +146,18 @@ describe('Project Navigation Integration Tests', () => {
 
           if (metaRefreshMatch) {
             const refreshContent = metaRefreshMatch[0];
-            expect(refreshContent).toContain(`../${project}`);
+            expect(refreshContent).toContain(target);
           }
         });
 
-        test('should have project-specific redirect URL', () => {
+        test('should have a redirect URL specific to its target', () => {
           if (!pageContent) {
             return;
           }
 
-          // Should redirect to the correct sibling project directory
-          expect(pageContent).toContain(`../${project}`);
+          // Sibling directory for the older stubs, canonical production URL
+          // for the ones whose product now has its own subdomain.
+          expect(pageContent).toContain(target);
         });
 
         test('should have correct redirect timing', () => {
