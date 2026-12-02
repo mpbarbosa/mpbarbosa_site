@@ -276,21 +276,41 @@ are **not** deployed by `sync_to_staging.sh` — they are installed separately b
   reachable. Needed because step2 rsyncs the staging checkout, `.git` included,
   into the web root, and `check_prod_deploy.sh` depends on that `.git` being
   there. `--dry-run` prints the vhost diff.
-- `setup_cache_control.sh` — installs `nginx/mpbarbosa-cache-control.conf` into
-  those same server blocks, giving every response an explicit `Cache-Control`.
+- `setup_cache_control.sh` — gives every response an explicit `Cache-Control`.
   ⚠️ **Without it a deploy does not reach a returning visitor.** Measured
   2026-12-01: v1.1.38 went live at 01:10:27Z and a browser that had visited
   before kept running the pre-deploy `scripts/v2.js` (resource timing said
   `transferSize 0`, while a no-store fetch of the same URL pulled 1972 bytes),
   so both the layout switcher and the footer commit stamp were invisible until
   a cache-bypassing reload. The server was sending `ETag` and `Last-Modified`
-  and no `Cache-Control`, so browsers applied heuristic freshness. The snippet
-  marks everything a deploy rewrites `no-cache` (revalidate with the ETag —
-  nothing here is content-hashed, `scripts/v2.js` keeps that name forever) and
-  holds fonts and images with a long `max-age`. Its include goes **after** the
-  deny-dotfiles one; the installer places it. `--dry-run` prints the vhost diff.
+  and no `Cache-Control`, so browsers applied heuristic freshness. Everything a
+  deploy rewrites is `no-cache` (revalidate with the ETag — nothing here is
+  content-hashed, `scripts/v2.js` keeps that name forever); fonts and images are
+  held with a long `max-age`.
 
-All three run on the prod host. Shipping a config change to `shell_scripts/nginx/`
+  ⚠️ **It installs TWO files and they only work as a pair** — a vhost with the
+  snippet but no map fails `nginx -t` on an unknown variable:
+  `nginx/mpbarbosa-cache-map.conf` into **`conf.d/`** (the rules, as a `map`,
+  which is valid in http context only) and `nginx/mpbarbosa-cache-control.conf`
+  into `snippets/` (one `add_header` reading that variable, included per server
+  block). The installer does both under one `nginx -t` and one reload.
+
+  📌 **The rules are a `map` and not `location` blocks on purpose.** The first
+  version used `location ~* \.(webp|…)$`, and the host-c dry-run of 2026-12-02
+  caught what that costs: a regex location out-ranks a plain prefix one, and
+  this vhost proxies `location /api/` to a live Node app (`/api/health` answers
+  200 JSON), so `/api/anything.svg` would have stopped being proxied and been
+  looked up as a static file. A map is read when the header is written and takes
+  no part in location selection. The same precedence rule read the other way is
+  why the guia redirect in that block was never at risk: it is three
+  `location =` plus one `location ^~`, and both out-rank a regex. The snippet
+  must stay location-free; a test fails if a `location` appears in it.
+
+  The include still goes **after** the deny-dotfiles one — not for precedence
+  any more, but because that snippet must stay the block's first directive.
+  `--dry-run` prints the vhost diff and both file diffs.
+
+All four run on the prod host. Shipping a config change to `shell_scripts/nginx/`
 does nothing on its own — someone has to run the installer.
 
 ### Test suite layout (`src/__tests__/`)

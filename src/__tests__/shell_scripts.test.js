@@ -400,51 +400,94 @@ describe('Shell Scripts Functionality', () => {
 
   // Deploys were not reaching returning visitors: the server sent no
   // Cache-Control, so browsers held a stale scripts/v2.js on heuristic
-  // freshness. See shell_scripts/nginx/mpbarbosa-cache-control.conf.
+  // freshness. Two files, because `map` is http context and add_header is
+  // not: shell_scripts/nginx/mpbarbosa-cache-{map,control}.conf.
   describe('Cache-Control policy (nginx)', () => {
     const snippetPath = path.join(shellScriptsDir, 'nginx', 'mpbarbosa-cache-control.conf');
+    const mapPath = path.join(shellScriptsDir, 'nginx', 'mpbarbosa-cache-map.conf');
     const installerPath = path.join(shellScriptsDir, 'setup_cache_control.sh');
     const snippet = fs.readFileSync(snippetPath, 'utf8');
+    const mapConf = fs.readFileSync(mapPath, 'utf8');
     const installer = fs.readFileSync(installerPath, 'utf8');
+
+    // The map's keys, in file order. nginx tests regex keys in the order they
+    // are written, so the order is behaviour, not formatting.
+    const mapRules = () => {
+      const block = mapConf.match(/map \$uri \$mpb_cache_control \{\n([\s\S]*?)\n\}/);
+      expect(block).not.toBeNull();
+      const rules = [...block[1].matchAll(/^\s*(?:"([^"]*)"|(\S+))\s+"([^"]*)";$/gm)].map(
+        ([, quoted, bare, value]) => ({ key: quoted === undefined ? bare : quoted, value }),
+      );
+      expect(rules.length).toBeGreaterThan(2);
+      return rules;
+    };
+
+    // What nginx would send for a URI: first matching regex key wins, then
+    // `default`. An empty value means add_header omits the field entirely.
+    const cacheControlFor = (uri) => {
+      let fallback;
+      for (const { key, value } of mapRules()) {
+        if (key === 'default') {
+          fallback = value;
+          continue;
+        }
+        const insensitive = key.startsWith('~*');
+        const pattern = new RegExp(key.replace(/^~\*?/, ''), insensitive ? 'i' : '');
+        if (pattern.test(uri)) {
+          return value;
+        }
+      }
+      return fallback;
+    };
 
     test('installer is executable and parses', () => {
       expect(checkScriptExecutable(installerPath)).toBe(true);
       expect(spawnSync('bash', ['-n', installerPath]).status).toBe(0);
     });
 
-    test('installer embeds the repo snippet byte for byte', () => {
-      // run_on_prod_via_ssm.sh ships the installer alone, so it carries its own copy.
-      const embedded = installer.match(/cat <<'SNIPPET'\n([\s\S]*?\n)SNIPPET\n/);
-      expect(embedded).not.toBeNull();
-      expect(embedded[1]).toBe(snippet);
+    test('installer embeds both repo configs byte for byte', () => {
+      // run_on_prod_via_ssm.sh ships the installer alone, so it carries its own
+      // copy of each file. Matched by heredoc delimiter, not by braces: the map
+      // conf's own closing brace sits at column 0 inside the heredoc.
+      const embedded = (delimiter) =>
+        installer.match(new RegExp(`cat <<'${delimiter}'\\n([\\s\\S]*?\\n)${delimiter}\\n`));
+
+      expect(embedded('SNIPPET')).not.toBeNull();
+      expect(embedded('SNIPPET')[1]).toBe(snippet);
+      expect(embedded('MAPCONF')).not.toBeNull();
+      expect(embedded('MAPCONF')[1]).toBe(mapConf);
     });
 
-    test('the default is a server-level add_header, not a location', () => {
-      // A regex location would have to match `/` to cover the directory
-      // indexes, and that out-ranks the vhost's own `location / { try_files }`.
+    test('the snippet is one server-level add_header and adds no location', () => {
       const body = snippet.replace(/^#.*$/gm, '');
-      expect(body).toMatch(/^add_header Cache-Control "no-cache" always;$/m);
-      // That line must sit at top level: nothing opens a block before it.
-      expect(body.slice(0, body.indexOf('add_header'))).not.toContain('{');
+
+      expect(body).toMatch(/^add_header Cache-Control \$mpb_cache_control always;$/m);
+      // This is the defect that produced this shape, found by the host-c
+      // dry-run of 2026-12-02: a regex location out-ranks a plain prefix one,
+      // and this vhost proxies `location /api/` to a live Node app, so a
+      // `location ~* \.(svg|...)$` here would stop /api/*.svg being proxied.
+      // A header-only snippet must not take part in location selection.
+      expect(body).not.toMatch(/\blocation\b/);
+      expect(body).not.toContain('{');
+    });
+
+    test('the rules live in http context, because `map` is valid nowhere else', () => {
+      expect(mapConf).toMatch(/^map \$uri \$mpb_cache_control \{$/m);
+      expect(installer).toContain('MAP_FILE="${NGINX_DIR}/conf.d/${MAP_NAME}"');
+      // The line above pins the subject to $uri rather than $request_uri:
+      // normalised, percent-decoded and without the query string, so
+      // /images/bg.webp?v=2 still reads as an image.
+      expect(cacheControlFor('/images/bg.webp')).toBe(cacheControlFor('/images/bg.WEBP'));
     });
 
     test('everything a deploy rewrites revalidates; fonts and images are held', () => {
-      const held = [
-        ...snippet.matchAll(
-          /location ~\* (\S+) \{\n\s+add_header Cache-Control "([^"]+)" always;\n\}/g,
-        ),
-      ];
-      expect(held).toHaveLength(2);
-      held.forEach(([, , value]) => expect(value).toMatch(/^public, max-age=\d+$/));
+      ['/assets/webfonts/fa-solid-900.woff2', '/assets/webfonts/fa-brands-400.ttf'].forEach((uri) =>
+        expect([uri, cacheControlFor(uri)]).toEqual([uri, 'public, max-age=2592000']),
+      );
 
-      const isHeld = (uri) => held.some(([, pattern]) => new RegExp(pattern, 'i').test(uri));
-
-      [
-        '/assets/webfonts/fa-solid-900.woff2',
-        '/assets/webfonts/fa-brands-400.ttf',
-        '/images/bg/bg.webp',
-        '/favicon.svg',
-      ].forEach((uri) => expect([uri, isHeld(uri)]).toEqual([uri, true]));
+      ['/images/bg/bg.webp', '/favicon.svg', '/images/photo.JPG'].forEach((uri) =>
+        expect([uri, cacheControlFor(uri)]).toEqual([uri, 'public, max-age=604800']),
+      );
 
       // These change on a deploy and must fall through to the no-cache default.
       // scripts/v2.js keeping its name across releases is the whole reason.
@@ -459,7 +502,18 @@ describe('Shell Scripts Functionality', () => {
         '/styles/layout-interior.css',
         '/build.json',
         '/llms.txt',
-      ].forEach((uri) => expect([uri, isHeld(uri)]).toEqual([uri, false]));
+      ].forEach((uri) => expect([uri, cacheControlFor(uri)]).toEqual([uri, 'no-cache']));
+    });
+
+    test('the proxied app keeps its own headers, image extensions included', () => {
+      // An empty value makes add_header skip the field, so the Node app behind
+      // /api/ answers exactly as it did before this policy existed.
+      ['/api/health', '/api/x.svg', '/api/logo.png', '/api/fonts/x.woff2'].forEach((uri) =>
+        expect([uri, cacheControlFor(uri)]).toEqual([uri, '']),
+      );
+
+      // ...which only holds while that rule precedes the extension ones.
+      expect(mapRules()[0].key).toBe('~^/api/');
     });
 
     describe('installer --dry-run against a scratch nginx dir', () => {
@@ -487,6 +541,11 @@ describe('Shell Scripts Functionality', () => {
         return file;
       };
 
+      // The map is only read if conf.d is included from the http block, so the
+      // installer checks for it and the scratch host has to look like one.
+      const writeNginxConf = (lines) =>
+        fs.writeFileSync(path.join(nginxDir, 'nginx.conf'), `${lines.join('\n')}\n`);
+
       beforeEach(() => {
         scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'cache-control-'));
         nginxDir = path.join(scratch, 'nginx');
@@ -497,6 +556,13 @@ describe('Shell Scripts Functionality', () => {
         });
         fs.mkdirSync(path.join(nginxDir, 'sites-available'), { recursive: true });
         fs.mkdirSync(path.join(nginxDir, 'sites-enabled'));
+        writeNginxConf([
+          'events { worker_connections 1; }',
+          'http {',
+          `    include ${nginxDir}/conf.d/*.conf;`,
+          `    include ${nginxDir}/sites-enabled/*;`,
+          '}',
+        ]);
       });
 
       afterEach(() => {
@@ -520,7 +586,37 @@ describe('Shell Scripts Functionality', () => {
         expect(result.stdout).not.toContain('sites-available/other:');
         expect(result.stdout).toContain('--dry-run: stopping before any change.');
         expect(fs.readFileSync(vhost, 'utf8')).toBe(before);
+      });
+
+      test('plans both files and creates neither', () => {
+        enable('mpbarbosa.com', 'server {\n    root /var/www/mpbarbosa.com;\n}\n');
+
+        const result = dryRun();
+
+        expect(result.status).toBe(0);
+        expect(result.stdout).toContain(
+          'conf.d/mpbarbosa-cache-map.conf (the rules, http context)',
+        );
+        expect(result.stdout).toContain('snippets/mpbarbosa-cache-control.conf (one add_header)');
+        expect(fs.existsSync(path.join(nginxDir, 'conf.d'))).toBe(false);
         expect(fs.existsSync(path.join(nginxDir, 'snippets'))).toBe(false);
+      });
+
+      test('refuses when conf.d is not included from the http block', () => {
+        enable('mpbarbosa.com', 'server {\n    root /var/www/mpbarbosa.com;\n}\n');
+        // Included at top level instead: nginx would reject `map` there, and
+        // the file would never be read from where it is installed.
+        writeNginxConf([
+          `include ${nginxDir}/conf.d/*.conf;`,
+          'http {',
+          `    include ${nginxDir}/sites-enabled/*;`,
+          '}',
+        ]);
+
+        const result = dryRun();
+
+        expect(result.status).toBe(1);
+        expect(result.stderr).toContain('does not include conf.d/*.conf from its http block');
       });
 
       test('goes first in a block that has no deny-dotfiles include', () => {
@@ -534,10 +630,9 @@ describe('Shell Scripts Functionality', () => {
         );
       });
 
-      // Regex locations are tried in order of appearance, and the image rule in
-      // this snippet matches /.claude/logo.svg. Dot-paths are refused either way
-      // by deny-dotfiles' server-level `if` (measured on nginx 1.28.3), but the
-      // order still decides the `rewrite ... last` case its `location` covers.
+      // Not about precedence any more — this snippet selects no location at
+      // all. mpbarbosa-deny-dotfiles.conf's own header requires it to be the
+      // first directive of the block, so the include goes after it.
       test('goes AFTER an existing deny-dotfiles include', () => {
         enable(
           'withdeny',
