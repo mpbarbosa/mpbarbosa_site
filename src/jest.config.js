@@ -68,6 +68,10 @@ export default {
     {
       displayName: 'unit',
       testMatch: [
+        // Reads the eight pages off disk rather than exercising a module, so it
+        // looks like it belongs with the integration tests. It lives here because
+        // it parses them with DOMParser, which only the jsdom environment has.
+        '**/__tests__/adsense.test.js',
         '**/__tests__/main.test.js',
         '**/__tests__/InitializationUtilities.test.js',
         '**/__tests__/fixtures/**/*.test.js',
@@ -77,7 +81,6 @@ export default {
     {
       displayName: 'integration',
       testMatch: [
-        '**/__tests__/adsense.test.js',
         '**/__tests__/build_stamp.test.js',
         '**/__tests__/html_functionality.test.js',
         '**/__tests__/layouts.test.js',
