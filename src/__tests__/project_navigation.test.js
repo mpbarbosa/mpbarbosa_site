@@ -105,13 +105,18 @@ describe('Project Navigation Integration Tests', () => {
   });
 
   describe('Project Redirect Pages Structure', () => {
+    // `target` em vez de `../${project}`: os stubs encaminhavam todos para um
+    // diretório irmão, mas o Guia Turístico passou a ser produto em produção no
+    // seu próprio subdomínio. O destino de cada stub fica explícito aqui para que
+    // a asserção continue exata — afrouxá-la para "contém qualquer coisa" deixaria
+    // de guardar o que guarda.
     const redirectPages = [
-      { file: 'music-in-numbers.html', project: 'music_in_numbers' },
-      { file: 'guia-turistico.html', project: 'guia_js' },
-      { file: 'monitora-vagas.html', project: 'monitora_vagas' },
+      { file: 'music-in-numbers.html', target: '../music_in_numbers' },
+      { file: 'guia-turistico.html', target: 'https://guia.mpbarbosa.com' },
+      { file: 'monitora-vagas.html', target: '../monitora_vagas' },
     ];
 
-    redirectPages.forEach(({ file, project }) => {
+    redirectPages.forEach(({ file, target }) => {
       describe(`${file} redirect page`, () => {
         let pageContent;
 
@@ -131,7 +136,7 @@ describe('Project Navigation Integration Tests', () => {
           expect(pageContent).toMatch(/http-equiv="refresh"/i);
         });
 
-        test('should have meta refresh redirect to project', () => {
+        test('should have meta refresh redirect to its target', () => {
           if (!pageContent) {
             return;
           }
@@ -141,17 +146,18 @@ describe('Project Navigation Integration Tests', () => {
 
           if (metaRefreshMatch) {
             const refreshContent = metaRefreshMatch[0];
-            expect(refreshContent).toContain(`../${project}`);
+            expect(refreshContent).toContain(target);
           }
         });
 
-        test('should have project-specific redirect URL', () => {
+        test('should have a redirect URL specific to its target', () => {
           if (!pageContent) {
             return;
           }
 
-          // Should redirect to the correct sibling project directory
-          expect(pageContent).toContain(`../${project}`);
+          // Sibling directory for the older stubs, canonical production URL
+          // for the ones whose product now has its own subdomain.
+          expect(pageContent).toContain(target);
         });
 
         test('should have correct redirect timing', () => {
@@ -323,6 +329,160 @@ describe('Project Navigation Integration Tests', () => {
       const sitemap = loadHTMLFile(path.join(srcDir, 'sitemap.xml'));
       expect(sitemap).not.toBeNull();
       expect(sitemap).toContain('<loc>https://mpbarbosa.com/cv/</loc>');
+    });
+  });
+
+  // ── Products in production: one source of truth ─────────────────────────────
+  //
+  // The JSON-LD ItemList on /projetos/ IS the list of products in production:
+  // structured data a crawler reads, carrying each product's canonical URL, and
+  // it has to be edited anyway when a product ships. So every other claim on the
+  // site is measured against it here, rather than against a count hardcoded in
+  // this file — ship a fourth product and these tests ask for the fourth link
+  // and for the word "quatro" on their own.
+  //
+  // This block exists because of a measured defect, 2026-12-02. Four pages
+  // shipped a `description` saying "três produtos" beside an `og:description`
+  // still saying "dois": the same claim contradicting itself inside one HTTP
+  // response. og: is the copy LinkedIn, X, WhatsApp and Slack render, since no
+  // page here has twitter:description, so the stalest wording was the most
+  // publicly visible one. The suite stayed green throughout — the only
+  // assertions on these URLs live in staging_content.test.js, and every one of
+  // them sits behind `if (!stagingInSync) return;`, which is false during any
+  // unmerged change and whose whole block is describe.skip'd in CI, where there
+  // is no staging clone. Nothing in the suite read src/. These tests do.
+  describe('Products in production — one source of truth', () => {
+    // Throws instead of returning null. A missing file is the defect this block
+    // guards, not a reason to pass quietly: the `if (!content) return;` guards
+    // used elsewhere in this suite are what let the gap above survive.
+    const readSrc = (relPath) => {
+      const full = path.join(srcDir, ...relPath.split('/'));
+      if (!fs.existsSync(full)) {
+        throw new Error(`missing: src/${relPath}`);
+      }
+      return fs.readFileSync(full, 'utf8');
+    };
+
+    // Every ItemList in a page's JSON-LD, however deeply nested: the one on
+    // /projetos/ hangs off its CollectionPage instead of sitting at the top of
+    // @graph, so finding it takes a walk rather than an index.
+    const productsOf = (html) => {
+      const lists = [];
+      const walk = (node) => {
+        if (Array.isArray(node)) {
+          node.forEach(walk);
+        } else if (node && typeof node === 'object') {
+          if (node['@type'] === 'ItemList') {
+            lists.push(node);
+          }
+          Object.values(node).forEach(walk);
+        }
+      };
+      const blocks = html.match(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g) || [];
+      blocks.forEach((block) => {
+        walk(JSON.parse(block.replace(/^[^>]*>/, '').replace(/<\/script>$/, '')));
+      });
+      return lists
+        .flatMap((list) => list.itemListElement || [])
+        .slice()
+        .sort((a, b) => a.position - b.position)
+        .map((entry) => ({
+          name: entry.item && entry.item.name,
+          url: entry.item && entry.item.url,
+        }));
+    };
+
+    const products = () => productsOf(readSrc('projetos/index.html'));
+
+    // A count claim in prose, either language. A claim about a SUBSET has to be
+    // worded "dois deles" / "two of them" — which is how the copy already words
+    // it ("dois deles full-stack", "nos dois maiores") — because
+    // "<number> produtos" is read here as a claim about the whole list.
+    const NUMBER_WORDS = {
+      um: 1,
+      uma: 1,
+      dois: 2,
+      duas: 2,
+      três: 3,
+      tres: 3,
+      quatro: 4,
+      cinco: 5,
+      one: 1,
+      two: 2,
+      three: 3,
+      four: 4,
+      five: 5,
+    };
+    const COUNT_CLAIM =
+      /\b(um|uma|dois|duas|três|tres|quatro|cinco|one|two|three|four|five)\s+(?:live\s+)?(?:produtos?|products?)\b/gi;
+
+    // Files that LINK the products. The CV names them in prose without linking,
+    // so it carries no URL and is checked for its count claim only.
+    const ENUMERATING_FILES = [
+      'index.html',
+      'en/index.html',
+      'projetos/index.html',
+      'en/projects/index.html',
+      'llms.txt',
+      'llms-full.txt',
+    ];
+
+    const COUNT_CLAIMING_FILES = [
+      'index.html',
+      'en/index.html',
+      'projetos/index.html',
+      'en/projects/index.html',
+      'cv/index.html',
+      'experiencia/index.html',
+      'en/experience/index.html',
+      'en/singularity/index.html',
+      'llms.txt',
+      'llms-full.txt',
+    ];
+
+    test('the /projetos/ ItemList is a usable source of truth', () => {
+      const list = products();
+      expect(list.length).toBeGreaterThanOrEqual(1);
+      list.forEach(({ name, url }) => {
+        expect(typeof name).toBe('string');
+        expect(name.trim()).not.toBe('');
+        expect(url).toMatch(/^https:\/\/[a-z0-9-]+\.mpbarbosa\.com$/);
+      });
+      // A duplicate entry would inflate the count every assertion below is
+      // measured against.
+      expect(new Set(list.map(({ url }) => url)).size).toBe(list.length);
+    });
+
+    test('both language versions of /projetos/ enumerate the same products', () => {
+      expect(productsOf(readSrc('en/projects/index.html'))).toEqual(products());
+    });
+
+    test.each(ENUMERATING_FILES)('src/%s links every product in production', (file) => {
+      const content = readSrc(file);
+      products().forEach(({ url }) => {
+        expect(content).toContain(url);
+      });
+    });
+
+    test.each(COUNT_CLAIMING_FILES)(
+      'every product count src/%s states matches that list',
+      (file) => {
+        const expected = products().length;
+        const content = readSrc(file);
+        // Not an assertion that a claim exists — /en/singularity/ makes none,
+        // and that is fine. Every claim that IS made has to agree with the list.
+        [...content.matchAll(COUNT_CLAIM)].forEach((match) => {
+          const phrase = match[0].trim();
+          const count = NUMBER_WORDS[match[1].toLowerCase()];
+          // Compared as objects so a failure names the file and the phrase.
+          expect({ file, phrase, count }).toEqual({ file, phrase, count: expected });
+        });
+      },
+    );
+
+    test('the count is claimed in prose in both languages, so the check above bites', () => {
+      expect(readSrc('index.html').match(COUNT_CLAIM) || []).not.toHaveLength(0);
+      expect(readSrc('en/index.html').match(COUNT_CLAIM) || []).not.toHaveLength(0);
     });
   });
 });

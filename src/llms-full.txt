@@ -31,9 +31,9 @@ Two skill sets that rarely appear in the same person:
 1. **Domain depth in billing and reconciliation.** A 26-year career on telecom billing systems, where
    correctness is the product — an error is an incorrect charge or an incorrect tax filing, not
    a cosmetic defect.
-2. **Current delivery capability.** Two products shipped to production over the past year,
-   built by directing AI coding agents, with unit tests, end-to-end Playwright specs and deploy
-   pipelines that include a rehearsed rollback.
+2. **Current delivery capability.** Three products in production, built by directing AI coding
+   agents — two of them shipped over the past year — with unit tests, end-to-end Playwright
+   specs and, on the two largest, deploy pipelines that include a rehearsed rollback.
 
 ## Areas of expertise
 
@@ -113,6 +113,22 @@ Companion app for the FIFA World Cup 2026.
 - External integrations with per-integration fallbacks: FIFA API, Open-Meteo, Google Trends
 - Served by nginx and systemd
 
+### Guia Turístico
+
+**URL**: https://guia.mpbarbosa.com
+**Repo**: https://github.com/mpbarbosa/guia.js
+Real-time location guide for Brazilian addresses.
+
+- Stack: Vue 3, TypeScript, Vite, MapLibre GL, Tailwind, AWS
+- 4,079 unit tests, 24 end-to-end Playwright specs
+- 1,284 commits
+- Continuous GPS tracking, address resolution and municipality data from IBGE, including SIDRA
+  statistics and the metropolitan region
+- Interactive map that follows the GPS fix by default, with manual point inspection and an
+  explicit control to return to GPS
+- Offline fallback to the last saved state, reusing cached municipality statistics
+- Built on the author's own npm packages: paraty_geocore.js and ibira.js
+
 ---
 
 ## Projects and tooling
@@ -178,11 +194,6 @@ TypeScript Ink TUI for git commands, integrated with assistants over the Model C
 
 **Repo**: https://github.com/mpbarbosa/olinda_copilot_sdk.ts
 TypeScript wrapper for the GitHub Copilot SDK.
-
-### Onde Estou?
-
-**URL**: https://mpbarbosa.com/guia_js/
-Real-time geolocation app. Displays user position on a map using the browser Geolocation API.
 
 ### MapaSP
 

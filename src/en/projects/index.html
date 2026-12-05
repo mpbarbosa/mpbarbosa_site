@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <title>
-      Projects — two products shipped to production by directing AI coding agents | Marcelo Pereira
+      Projects — three products in production, built by directing AI coding agents | Marcelo Pereira
       Barbosa
     </title>
     <meta charset="utf-8" />
@@ -10,7 +10,7 @@
     <meta name="theme-color" content="#0b1220" />
     <meta
       name="description"
-      content="Portal Brasileirão and Agora na Copa 2026: React 19, TypeScript, Express and AWS, with end-to-end Playwright specs, keyless deploys over OIDC and rollback with a documented drill. Plus experiments and tooling — ai_workflow, gitx, libraries published on npm."
+      content="Portal Brasileirão, Agora na Copa 2026 and Guia Turístico: React 19, Vue 3, TypeScript, Express and AWS, with end-to-end Playwright specs, keyless deploys over OIDC and rollback with a documented drill. Plus experiments and tooling — ai_workflow, gitx, libraries published on npm."
     />
     <meta
       name="keywords"
@@ -21,7 +21,7 @@
     <meta property="og:title" content="Projects — Marcelo Pereira Barbosa" />
     <meta
       property="og:description"
-      content="Two products shipped to production by directing AI coding agents — React 19, TypeScript, Express, AWS, end-to-end tests and keyless deploys over OIDC."
+      content="Three products in production, built by directing AI coding agents — React 19, Vue 3, TypeScript, Express, AWS, end-to-end tests and keyless deploys over OIDC."
     />
     <meta property="og:image" content="https://mpbarbosa.com/images/og-card-en.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -37,7 +37,7 @@
     <link rel="alternate" hreflang="x-default" href="https://mpbarbosa.com/projetos/" />
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
 
-    <!-- schema.org: the breadcrumb plus the two products this page is really about -->
+    <!-- schema.org: the breadcrumb plus the three products this page is really about -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -96,6 +96,18 @@
                     "operatingSystem": "Web",
                     "description": "Companion app for the FIFA World Cup 2026, with a Monte Carlo qualification simulator using a Dixon-Coles model."
                   }
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 3,
+                  "item": {
+                    "@type": "WebApplication",
+                    "name": "Guia Turístico",
+                    "url": "https://guia.mpbarbosa.com",
+                    "applicationCategory": "TravelApplication",
+                    "operatingSystem": "Web",
+                    "description": "Real-time location guide: GPS position, resolved address and municipality data pulled from IBGE, with an interactive map and offline operation from the last saved state."
+                  }
                 }
               ]
             }
@@ -144,6 +156,14 @@
         /* No storage (private window) - the default layout is right anyway. */
       }
     </script>
+
+    <!-- Google AdSense (ca-pub-9509229216258895). async, so it never blocks
+         first paint; ads.txt at the domain root authorises this publisher. -->
+    <script
+      async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9509229216258895"
+      crossorigin="anonymous"
+    ></script>
   </head>
   <body>
     <!-- Background -->
@@ -232,6 +252,25 @@
                 >
               </p>
             </li>
+            <li>
+              <a href="https://guia.mpbarbosa.com" target="_blank" rel="noopener noreferrer"
+                >Guia Turístico</a
+              >
+              — Real-time location guide for Brazilian addresses
+              <p class="project-desc">
+                An SPA that tracks your position over GPS continuously, resolves the address and
+                shows municipality data pulled from IBGE, including SIDRA statistics and the
+                metropolitan region. The interactive map follows the GPS fix by default, allows a
+                point to be inspected by hand, and has an explicit control to return to GPS. With no
+                network it falls back to the last saved state and reuses cached statistics. Built on
+                the author's own npm packages — <code>paraty_geocore.js</code> and
+                <code>ibira.js</code>.
+                <span class="project-meta"
+                  >Vue 3 · TypeScript · Vite · MapLibre GL · Tailwind · 4,079 unit tests and 24
+                  end-to-end Playwright specs · 1,284 commits</span
+                >
+              </p>
+            </li>
           </ul>
         </article>
 
@@ -310,14 +349,6 @@
               <p class="project-desc">
                 A TypeScript layer over the GitHub Copilot SDK for programmatic use in custom
                 tooling.
-              </p>
-            </li>
-            <li>
-              <a href="../../guia_js/" target="_blank" rel="noopener noreferrer">Onde Estou?</a>
-              — Real-time geolocation
-              <p class="project-desc">
-                Shows your current position on a map using the browser's Geolocation API, no
-                registration required.
               </p>
             </li>
             <li>

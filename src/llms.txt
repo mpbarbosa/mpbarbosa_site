@@ -1,6 +1,6 @@
 # mpbarbosa.com
 
-> Marcelo Pereira Barbosa — Solutions Consultant and Engineer, São Paulo, Brazil. A 26-year career in telecom billing: invoicing, tax/accounting/financial reconciliation, revenue assurance, Oracle and PL/SQL. Over the past year, two products shipped to production, built by directing AI coding agents. **Available for senior positions — on-site, hybrid or remote.**
+> Marcelo Pereira Barbosa — Solutions Consultant and Engineer, São Paulo, Brazil. A 26-year career in telecom billing: invoicing, tax/accounting/financial reconciliation, revenue assurance, Oracle and PL/SQL. Three products in production, built by directing AI coding agents — two of them shipped over the past year. **Available for senior positions — on-site, hybrid or remote.**
 
 ## Availability
 
@@ -13,6 +13,7 @@
 
 - [Portal Brasileirão](https://brasileirao.mpbarbosa.com): Companion app for the Brazilian Série A championship. React 19, TypeScript, Express 5, Tailwind 4, AWS. 1,523 unit tests, 46 end-to-end Playwright specs, 910 commits in eight weeks, 7 GitHub Actions workflows including rollback with a documented flip-back drill, keyless deploys over OIDC, OAuth login, frozen-snapshot fallback when no API token is available.
 - [Agora na Copa 2026](https://copa2026.mpbarbosa.com): Companion app for the FIFA World Cup 2026. React 19, TypeScript, Express, AWS. Monte Carlo qualification simulator using a Dixon-Coles model with the Article 13 FIFA tie-breaking criteria; per-integration fallbacks (FIFA API, Open-Meteo, Google Trends); nginx and systemd.
+- [Guia Turístico](https://guia.mpbarbosa.com): Real-time location guide for Brazilian addresses. Vue 3, TypeScript, Vite, MapLibre GL, Tailwind, AWS. 4,079 unit tests, 24 end-to-end Playwright specs, 1,284 commits. Continuous GPS tracking, address resolution and municipality data from IBGE including SIDRA statistics and the metropolitan region; interactive map that follows the GPS fix with manual point inspection; offline fallback to the last saved state. Built on the author's own npm packages paraty_geocore.js and ibira.js.
 
 ## Experience
 
@@ -27,7 +28,6 @@
 - [trilhas_estudos](https://github.com/mpbarbosa/trilhas_estudos): Study-track control and suggestion system in Python. Domain in frozen dataclasses with mypy --strict over all of src/; progress log event-sourced with UPDATE and DELETE forbidden by SQLite trigger, so correcting a fact means appending another event; suggestion engine of rules, explainable by construction — no suggestion without the factors that produced it. 294 tests over 6,772 lines, 16 ADRs, five CI gates per push and pull request on a 3.12/3.14 matrix. Runs locally; not deployed.
 - [gitx](https://github.com/mpbarbosa/gitx): Git TUI integrated with assistants over the Model Context Protocol (MCP).
 - [olinda_copilot_sdk.ts](https://github.com/mpbarbosa/olinda_copilot_sdk.ts): TypeScript wrapper for the GitHub Copilot SDK.
-- [Onde Estou?](https://mpbarbosa.com/guia_js/): Real-time geolocation app
 - [MapaSP](https://mpbarbosa.com/mapasp/): Interactive map of São Paulo
 - [Music in Numbers](https://mpbarbosa.com/music_in_numbers/src/music_in_numbers.html): Spotify data analysis
 - [Monitora Vagas](https://mpbarbosa.com/monitora_vagas/public/): Hotel vacancy monitoring
