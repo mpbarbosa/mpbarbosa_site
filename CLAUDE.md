@@ -320,6 +320,7 @@ does nothing on its own — someone has to run the installer.
 | `main.test.js` | unit | DOM behaviour in index.html |
 | `InitializationUtilities.test.js` | unit | utility helpers |
 | `fixtures/**/*.test.js` | unit | fixture-based unit tests |
+| `adsense.test.js` | unit | AdSense loader on all eight pages + the `ads.txt` publisher-id contract. In `unit` only because it needs `DOMParser` |
 | `build_stamp.test.js` | integration | footer commit stamp + the build.json field contract |
 | `html_functionality.test.js` | integration | HTML structure / DOM |
 | `project_navigation.test.js` | integration | redirect pages, landing-page links |

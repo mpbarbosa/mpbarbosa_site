@@ -24,6 +24,16 @@ const BASE_URL = 'http://127.0.0.1:8080';
 // is a real defect rather than a pre-existing gap being surfaced.
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
+// Google's ad stack, blocked for the duration of the suite. See the request
+// interception in beforeAll for why.
+const THIRD_PARTY_AD_HOSTS = [
+  'googlesyndication.com',
+  'doubleclick.net',
+  'googletagservices.com',
+  'adtrafficquality.google',
+  'google.com/recaptcha',
+];
+
 const PAGES = [
   { name: 'homepage (/)', path: '/', lang: 'pt-BR' },
   { name: 'resume (/cv/)', path: '/cv/', lang: 'pt-BR' },
@@ -80,6 +90,22 @@ describeIfBrowser('Accessibility Tests', () => {
       throw new Error(`${BASE_URL} answered ${res.status}; the suite needs a 2xx.`);
     }
     page = await browser.newPage();
+
+    // Every page's <head> loads the AdSense tag, which pulls in cross-origin ad
+    // and anti-abuse frames (pagead2, doubleclick, recaptcha). axe cannot inject
+    // into them -- it logs "Failed to inject axe-core into frame" -- and they keep
+    // opening connections, so the `networkidle0` below never settles and the test
+    // dies on its own 30s timeout. That markup is Google's, not ours: block it and
+    // audit the page this repo actually authors. Everything else, the Formspree
+    // bundle included, is left to load.
+    await page.setRequestInterception(true);
+    page.on('request', (request) => {
+      if (THIRD_PARTY_AD_HOSTS.some((host) => request.url().includes(host))) {
+        request.abort();
+        return;
+      }
+      request.continue();
+    });
   });
 
   afterAll(async () => {
