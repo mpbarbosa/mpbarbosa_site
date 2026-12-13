@@ -276,7 +276,8 @@ are **not** deployed by `sync_to_staging.sh` — they are installed separately b
   reachable. Needed because step2 rsyncs the staging checkout, `.git` included,
   into the web root, and `check_prod_deploy.sh` depends on that `.git` being
   there. `--dry-run` prints the vhost diff.
-- `setup_cache_control.sh` — gives every response an explicit `Cache-Control`.
+- `setup_cache_control.sh` — gives every **static** response an explicit
+  `Cache-Control` (not quite every response — see the `/api/` exception below).
   ⚠️ **Without it a deploy does not reach a returning visitor.** Measured
   2026-12-01: v1.1.38 went live at 01:10:27Z and a browser that had visited
   before kept running the pre-deploy `scripts/v2.js` (resource timing said
@@ -286,7 +287,12 @@ are **not** deployed by `sync_to_staging.sh` — they are installed separately b
   and no `Cache-Control`, so browsers applied heuristic freshness. Everything a
   deploy rewrites is `no-cache` (revalidate with the ETag — nothing here is
   content-hashed, `scripts/v2.js` keeps that name forever); fonts and images are
-  held with a long `max-age`.
+  held with a long `max-age`. **That defect is fixed and the fix is measured**:
+  on a repeat visit of 2026-12-12 those five scripts and stylesheets each
+  reported `transferSize 300` — the header bytes of a `304`, i.e. the browser
+  asked — where 01/12 reported `0`, served blind. `300` vs `0` is the whole
+  difference between the two states, and the only reading that tells them
+  apart: the response bodies are identical either way.
 
   ⚠️ **It installs TWO files and they only work as a pair** — a vhost with the
   snippet but no map fails `nginx -t` on an unknown variable:
@@ -309,6 +315,32 @@ are **not** deployed by `sync_to_staging.sh` — they are installed separately b
   The include still goes **after** the deny-dotfiles one — not for precedence
   any more, but because that snippet must stay the block's first directive.
   `--dry-run` prints the vhost diff and both file diffs.
+
+  📌 **It is live on host-c, in the `map` form.** Verified 2026-12-12 from
+  outside the host: `/`, `/projetos/`, `/scripts/v2.js`, `/scripts/layouts.js`,
+  `/styles/v2.css`, `/styles/layout-interior.css`, `/build.json` and
+  `/llms.txt` answer `no-cache`; the FontAwesome webfont answers
+  `max-age=2592000`; `images/bg.jpg` and `favicon.svg` answer
+  `max-age=604800`. ⚠️ **Those headers cannot tell the two versions apart** —
+  both produce exactly this. What distinguishes them is the proxy:
+
+  | probe | answer |
+  |---|---|
+  | `/api/naoexiste` | 404 from Express (`charset=utf-8`), no `Cache-Control` |
+  | `/naoexiste.svg` | 404 from nginx, `public, max-age=604800` |
+  | `/api/naoexiste.svg` | **404 from Express** — still proxied |
+
+  The third answer matching the first is what rules out the `location`
+  version, which would have made it match the second. Re-run those three if
+  you ever need to ask the question again; no header check answers it.
+
+  Two things the map does **not** do, measured in that same pass. `/api/`
+  responses carry **no** `Cache-Control` at all — a nested block with an
+  `add_header` of its own drops the inherited one, which is ordinary nginx
+  inheritance, though it was inferred from the responses here and not read
+  off the vhost. And a **404 for an image path is held for 7 days**, because
+  the map keys off the extension and never looks at the status: adding a
+  missing image later will not reach a visitor who already asked for it.
 
 All four run on the prod host. Shipping a config change to `shell_scripts/nginx/`
 does nothing on its own — someone has to run the installer.
