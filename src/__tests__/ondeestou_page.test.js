@@ -102,5 +102,6 @@ describe('Onde Estou landing page', () => {
     expect(vhost).toMatch(/server_name ondeestou\.mpbarbosa\.com;/);
     expect(vhost).toMatch(/root\s+\/var\/www\/mpbarbosa\.com\/ondeestou;/);
     expect(vhost).toContain('include /etc/nginx/snippets/mpbarbosa-deny-dotfiles.conf;');
+    expect(vhost).toMatch(/^\s*access_log \/var\/log\/nginx\/ondeestou\.access\.log;/m);
   });
 });
