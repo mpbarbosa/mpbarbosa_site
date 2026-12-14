@@ -60,6 +60,7 @@ Key source layers under `src/`:
 - `styles/v2.css` — custom CSS for the default v2 layout; the base every layout builds on
 - `styles/layout-interior.css` — the Interior layout's overrides, inert unless selected
 - `assets/` — FontAwesome CSS (`css/fontawesome-all.min.css`, the one asset v2 loads) and its `webfonts/`. Nothing else: the SASS sources, the jQuery JS and the template's `main.css`/`noscript.css` all went with v1.
+- `ondeestou/` — landing page of the Onde Estou Android app (in development; sibling repo `../ondeestou`), served at **`https://ondeestou.mpbarbosa.com/`** by a vhost whose root is this folder (`shell_scripts/nginx/ondeestou-subdomain.conf`, the `guia.mpbarbosa.com` model). ⚠️ On that host nothing outside the folder exists, so the page is **self-contained** — inline CSS, no `v2.js`, no layout system, no `/assets/` — and `ondeestou_page.test.js` fails if it reaches outside. It is deliberately not one of the eight pages the layout and AdSense tests enumerate. Screenshots and icon come from `../ondeestou/docs/store/`.
 - `pages/` — HTML redirect stubs (`music-in-numbers.html`, `guia-turistico.html`, `monitora-vagas.html`) that forward visitors into sibling project directories via `<meta http-equiv="refresh">` or `window.location`
 - `images/` — static images (bg.jpg + personal photos rotated as background)
 - LLM/SEO metadata served from the domain root: `llms.txt`, `llms-full.txt`, `robots.txt`, `humans.txt`, `ads.txt` (Google AdSense), `favicon.svg`
@@ -341,6 +342,8 @@ are **not** deployed by `sync_to_staging.sh` — they are installed separately b
   off the vhost. And a **404 for an image path is held for 7 days**, because
   the map keys off the extension and never looks at the status: adding a
   missing image later will not reach a visitor who already asked for it.
+
+`ondeestou-subdomain.conf` is a whole vhost, not a snippet, and has no installer: its header lists the four go-live steps (Cloudflare A record as DNS only, `certbot certonly`, link into `sites-enabled/`, deploy).
 
 All four run on the prod host. Shipping a config change to `shell_scripts/nginx/`
 does nothing on its own — someone has to run the installer.

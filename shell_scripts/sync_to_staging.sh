@@ -379,6 +379,7 @@ FILES TO SYNC:
     - assets/webfonts/ (FontAwesome web fonts)
     - images/ (Website images and graphics)
     - cv/ (resume PDF served at the stable /cv/ URL)
+    - ondeestou/ (Onde Estou app landing page, served at ondeestou.mpbarbosa.com)
     - experiencia/ and projetos/ (pt-BR topic pages; the en/ ones ride with en/)
     - music_in_numbers/src/ (Music in Numbers sibling project)
     - guia_js/ (Guia JS sibling project)
@@ -545,6 +546,16 @@ copy_topic_pages() {
 copy_cv_folder() {
     print_step "Copying cv/ folder"
     copy_directory "$SOURCE_DIR/cv" "$STAGING_DIR/cv" "CV directory (cv/)" "*" "false"
+}
+
+# Copy ondeestou/ (landing page of the Onde Estou Android app). The page is
+# self-contained on purpose: the ondeestou.mpbarbosa.com vhost has its root at
+# /var/www/mpbarbosa.com/ondeestou, so nothing outside this folder (assets/,
+# styles/, scripts/) is reachable from that host. See
+# shell_scripts/nginx/ondeestou-subdomain.conf.
+copy_ondeestou_page() {
+    print_step "Copying ondeestou/ landing page"
+    copy_directory "$SOURCE_DIR/ondeestou" "$STAGING_DIR/ondeestou" "Onde Estou landing page (ondeestou/)" "*" "false"
 }
 
 # NOTE: o /v1/ (template legado HTML5 UP) NAO e mais publicado desde 2026-10-19.
@@ -1591,6 +1602,7 @@ execute_step_1() {
     copy_llms_files
     copy_pages_folder
     copy_cv_folder
+    copy_ondeestou_page
     copy_webfonts
     copy_images
     copy_music_in_numbers_project

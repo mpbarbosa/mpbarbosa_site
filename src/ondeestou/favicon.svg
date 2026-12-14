@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Store icon (512x512) for Google Play, drawn from the same shapes as the launcher icon in
+     app/src/main/res/drawable/ic_launcher_{background,foreground}.xml, in the 108-unit space
+     of an adaptive icon. Render with:
+     inkscape docs/store/icon.svg -w 512 -h 512 -o docs/store/icon-512.png -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 108 108">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  <rect width="108" height="108" fill="url(#bg)"/>
+  <ellipse cx="54" cy="81.5" rx="9" ry="3" fill="#FFFFFF" fill-opacity="0.4"/>
+  <g transform="translate(23.4 23.4) scale(2.55)">
+    <path fill="#FFFFFF" fill-rule="evenodd" d="M12,2C8.13,2 5,5.13 5,9c0,5.25 7,13 7,13s7,-7.75 7,-13c0,-3.87 -3.13,-7 -7,-7zM12,6.3a2.7,2.7 0,1 0,0 5.4a2.7,2.7 0,1 0,0 -5.4z"/>
+  </g>
+</svg>
