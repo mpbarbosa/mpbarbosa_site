@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      Onde Estou: veja e ouça o endereço onde você está | App Android em desenvolvimento
+    </title>
+    <meta
+      name="description"
+      content="Onde Estou é um app Android, em desenvolvimento, que mostra em letras grandes e fala em voz alta o endereço onde você está, com mapa, dados do município do IBGE e lugares próximos."
+    />
+    <meta name="theme-color" content="#4c1d95" />
+    <link rel="canonical" href="https://ondeestou.mpbarbosa.com/" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ondeestou.mpbarbosa.com/" />
+    <meta property="og:title" content="Onde Estou: veja e ouça o endereço onde você está" />
+    <meta
+      property="og:description"
+      content="App Android em desenvolvimento: o endereço onde você está em letras grandes e em voz alta, com mapa, dados do IBGE e lugares próximos. Inscreva-se para testar."
+    />
+    <meta property="og:image" content="https://ondeestou.mpbarbosa.com/images/og-card.jpg" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="500" />
+    <meta property="og:image:alt" content="Onde Estou: veja e ouça o endereço onde você está." />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Onde Estou" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Onde Estou",
+        "operatingSystem": "Android 10 ou mais novo",
+        "applicationCategory": "TravelApplication",
+        "description": "Mostra e fala em voz alta o endereço onde você está, com mapa, dados do município do IBGE e lugares próximos.",
+        "url": "https://ondeestou.mpbarbosa.com/",
+        "inLanguage": "pt-BR",
+        "author": {
+          "@type": "Person",
+          "name": "Marcelo Pereira Barbosa",
+          "url": "https://mpbarbosa.com/"
+        }
+      }
+    </script>
+
+    <style>
+      :root {
+        --ink: #0f172a;
+        --ink-soft: #475569;
+        --page: #f8fafc;
+        --card: #ffffff;
+        --line: #e2e8f0;
+        --violet: #6d28d9;
+        --violet-deep: #4c1d95;
+        --cyan-deep: #0e7490;
+        --radius: 16px;
+        --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font);
+        font-size: 1.0625rem;
+        line-height: 1.6;
+        color: var(--ink);
+        background: var(--page);
+      }
+
+      img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      a {
+        color: var(--violet);
+      }
+
+      a:focus-visible,
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #f59e0b;
+        outline-offset: 2px;
+      }
+
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        background: var(--card);
+        color: var(--ink);
+        padding: 0.5rem 1rem;
+        z-index: 10;
+      }
+
+      .skip-link:focus {
+        left: 1rem;
+        top: 1rem;
+      }
+
+      .wrap {
+        width: min(1080px, 100% - 2.5rem);
+        margin-inline: auto;
+      }
+
+      /* ---------- hero ---------- */
+
+      .hero {
+        color: #fff;
+        background: linear-gradient(
+          135deg,
+          var(--violet-deep) 0%,
+          #3b3fa8 45%,
+          var(--cyan-deep) 100%
+        );
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-block: 1.25rem;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        font-weight: 700;
+        font-size: 1.125rem;
+        color: #fff;
+        text-decoration: none;
+      }
+
+      .brand svg {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        border-radius: 999px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: center;
+        gap: 3rem;
+        padding-block: 2.5rem 0;
+      }
+
+      .hero h1 {
+        margin: 0 0 0.75rem;
+        font-size: clamp(2.5rem, 6vw, 4rem);
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+      }
+
+      .hero .lead {
+        margin: 0 0 1rem;
+        font-size: clamp(1.25rem, 2.4vw, 1.625rem);
+        font-weight: 600;
+        line-height: 1.3;
+      }
+
+      .hero p {
+        margin: 0 0 1.75rem;
+        max-width: 34rem;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 3rem;
+      }
+
+      .btn {
+        display: inline-block;
+        padding: 0.8rem 1.4rem;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 1rem;
+        text-decoration: none;
+        border: 2px solid transparent;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .btn-light {
+        background: #fff;
+        color: var(--violet-deep);
+      }
+
+      .btn-ghost {
+        color: #fff;
+        border-color: rgba(255, 255, 255, 0.75);
+      }
+
+      .btn-light:hover {
+        background: #ede9fe;
+      }
+
+      .btn-ghost:hover {
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      .phone {
+        width: min(280px, 100%);
+        margin-inline: auto;
+        padding: 10px;
+        border-radius: 34px;
+        background: #0b1020;
+        box-shadow: 0 30px 60px rgba(15, 23, 42, 0.45);
+      }
+
+      .phone img {
+        border-radius: 26px;
+      }
+
+      .hero .phone {
+        margin-bottom: -6rem;
+      }
+
+      /* ---------- sections ---------- */
+
+      section {
+        padding-block: 4.5rem;
+      }
+
+      #recursos {
+        padding-top: 8.5rem;
+      }
+
+      h2 {
+        margin: 0 0 0.75rem;
+        font-size: clamp(1.75rem, 3.4vw, 2.25rem);
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+      }
+
+      .section-intro {
+        margin: 0 0 2.5rem;
+        max-width: 42rem;
+        color: var(--ink-soft);
+      }
+
+      .features {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .feature {
+        padding: 1.5rem;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+
+      .feature h3 {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        margin: 0 0 0.5rem;
+        font-size: 1.125rem;
+      }
+
+      .feature h3 svg {
+        flex: none;
+        width: 32px;
+        height: 32px;
+        padding: 6px;
+        border-radius: 10px;
+        background: #ede9fe;
+        color: var(--violet);
+      }
+
+      .feature p {
+        margin: 0;
+        color: var(--ink-soft);
+      }
+
+      .shots-section {
+        background: #eef2ff;
+      }
+
+      .shots {
+        display: flex;
+        gap: 1.5rem;
+        margin: 0;
+        padding: 0 0 1rem;
+        list-style: none;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+      }
+
+      .shots li {
+        flex: none;
+        width: 220px;
+        scroll-snap-align: start;
+      }
+
+      .shots .phone {
+        padding: 7px;
+        border-radius: 26px;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+      }
+
+      .shots .phone img {
+        border-radius: 20px;
+      }
+
+      .shots figcaption {
+        margin-top: 0.875rem;
+        font-size: 0.9375rem;
+        color: var(--ink-soft);
+        text-align: center;
+      }
+
+      .shots figure {
+        margin: 0;
+      }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+      }
+
+      .checks {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .checks li {
+        position: relative;
+        padding-left: 2rem;
+        margin-bottom: 0.875rem;
+      }
+
+      .checks li::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0.35em;
+        width: 1.1rem;
+        height: 1.1rem;
+        border-radius: 50%;
+        background: var(--violet)
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+          center / 70% no-repeat;
+      }
+
+      .timeline {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-left: 3px solid var(--line);
+      }
+
+      .timeline li {
+        position: relative;
+        padding: 0 0 1.5rem 1.75rem;
+      }
+
+      .timeline li::before {
+        content: '';
+        position: absolute;
+        left: -0.6rem;
+        top: 0.3rem;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        background: var(--page);
+        border: 3px solid var(--ink-soft);
+      }
+
+      .timeline li.done::before {
+        background: var(--violet);
+        border-color: var(--violet);
+      }
+
+      .timeline li.now::before {
+        border-color: var(--violet);
+      }
+
+      .timeline strong {
+        display: block;
+      }
+
+      .timeline span {
+        color: var(--ink-soft);
+      }
+
+      .status-tag {
+        display: inline-block;
+        margin-left: 0.375rem;
+        padding: 0.05rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        vertical-align: middle;
+        background: #ede9fe;
+        color: var(--violet-deep);
+      }
+
+      /* ---------- tester form ---------- */
+
+      .cta {
+        color: #fff;
+        background: linear-gradient(135deg, var(--violet-deep) 0%, var(--cyan-deep) 100%);
+      }
+
+      .cta .section-intro {
+        color: #fff;
+      }
+
+      .cta-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        align-items: start;
+      }
+
+      .form-card {
+        padding: 1.75rem;
+        border-radius: var(--radius);
+        background: var(--card);
+        color: var(--ink);
+      }
+
+      .form-card label {
+        display: block;
+        margin-bottom: 0.375rem;
+        font-weight: 600;
+      }
+
+      .form-card .hint {
+        display: block;
+        margin: -0.125rem 0 0.375rem;
+        font-size: 0.875rem;
+        color: var(--ink-soft);
+      }
+
+      .form-card input[type='text'],
+      .form-card input[type='email'] {
+        width: 100%;
+        margin-bottom: 1.125rem;
+        padding: 0.75rem 0.875rem;
+        border: 1px solid #94a3b8;
+        border-radius: 10px;
+        font: inherit;
+        color: var(--ink);
+        background: #fff;
+      }
+
+      .form-card .btn {
+        width: 100%;
+        color: #fff;
+        background: var(--violet);
+      }
+
+      .form-card .btn:hover {
+        background: var(--violet-deep);
+      }
+
+      .form-card .fine {
+        margin: 1rem 0 0;
+        font-size: 0.875rem;
+        color: var(--ink-soft);
+      }
+
+      .honeypot {
+        position: absolute;
+        left: -9999px;
+      }
+
+      .cta .steps {
+        margin: 0;
+        padding-left: 1.25rem;
+      }
+
+      .cta .steps li {
+        margin-bottom: 0.75rem;
+      }
+
+      /* ---------- footer ---------- */
+
+      footer {
+        padding-block: 3rem;
+        font-size: 0.9375rem;
+        color: var(--ink-soft);
+      }
+
+      footer p {
+        margin: 0 0 0.75rem;
+        max-width: 48rem;
+      }
+
+      /* ---------- responsive ---------- */
+
+      @media (max-width: 860px) {
+        .hero-grid,
+        .two-col,
+        .cta-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-grid {
+          gap: 1rem;
+        }
+
+        .features {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .features {
+          grid-template-columns: 1fr;
+        }
+
+        .topbar .badge {
+          font-size: 0.75rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+    <header class="hero">
+      <div class="wrap">
+        <div class="topbar">
+          <a class="brand" href="./" aria-label="Onde Estou, início">
+            <svg viewBox="0 0 108 108" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient
+                  id="bg"
+                  x1="0"
+                  y1="0"
+                  x2="108"
+                  y2="108"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop offset="0" stop-color="#8B5CF6" />
+                  <stop offset="1" stop-color="#06B6D4" />
+                </linearGradient>
+              </defs>
+              <rect width="108" height="108" fill="url(#bg)" />
+              <ellipse cx="54" cy="81.5" rx="9" ry="3" fill="#FFFFFF" fill-opacity="0.4" />
+              <g transform="translate(23.4 23.4) scale(2.55)">
+                <path
+                  fill="#FFFFFF"
+                  fill-rule="evenodd"
+                  d="M12,2C8.13,2 5,5.13 5,9c0,5.25 7,13 7,13s7,-7.75 7,-13c0,-3.87 -3.13,-7 -7,-7zM12,6.3a2.7,2.7 0,1 0,0 5.4a2.7,2.7 0,1 0,0 -5.4z"
+                />
+              </g>
+            </svg>
+            Onde Estou
+          </a>
+          <span class="badge">Em desenvolvimento</span>
+        </div>
+
+        <div class="hero-grid">
+          <div>
+            <h1>Onde Estou</h1>
+            <p class="lead">Veja e ouça o endereço onde você está.</p>
+            <p>
+              Um app Android que mostra, em letras grandes, o município, o bairro e a rua em que
+              você está agora, e fala esse endereço em voz alta. Útil no ônibus, num bairro que você
+              não conhece ou ao chegar a uma cidade nova, sem precisar procurar num mapa.
+            </p>
+            <div class="actions">
+              <a class="btn btn-light" href="#testar">Quero testar</a>
+              <a class="btn btn-ghost" href="#recursos">Ver os recursos</a>
+            </div>
+          </div>
+          <div class="phone">
+            <img
+              src="images/01-inicio.webp"
+              width="540"
+              height="960"
+              alt="Tela inicial do Onde Estou: município São Paulo, bairro Cerqueira César e logradouro Avenida Paulista em letras grandes, com o endereço completo e o mapa abaixo."
+              fetchpriority="high"
+            />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="conteudo">
+      <section id="recursos" aria-labelledby="recursos-titulo">
+        <div class="wrap">
+          <h2 id="recursos-titulo">O que o app faz</h2>
+          <p class="section-intro">
+            Tudo gira em torno de uma pergunta: onde eu estou agora? O resto ajuda a responder com
+            mais contexto.
+          </p>
+          <ul class="features">
+            <li class="feature">
+              <h3>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path
+                    fill="currentColor"
+                    d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"
+                  />
+                </svg>
+                Endereço na hora
+              </h3>
+              <p>
+                Município, bairro e logradouro em destaque, e o endereço completo com CEP logo
+                abaixo. Coordenadas e precisão do GPS na mesma tela.
+              </p>
+            </li>
+            <li class="feature">
+              <h3>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path
+                    fill="currentColor"
+                    d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z"
+                  />
+                </svg>
+                Endereço falado
+              </h3>
+              <p>
+                Ao abrir, o app fala o endereço uma vez. Depois avisa só quando algo muda: “Você
+                saiu de… e entrou em…”. A voz liga e desliga a qualquer momento.
+              </p>
+            </li>
+            <li class="feature">
+              <h3>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path
+                    fill="currentColor"
+                    d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9a.5.5 0 0 0-.36.48V20.5a.5.5 0 0 0 .5.5l.16-.03L9 18.9l6 2.1 5.64-1.9a.5.5 0 0 0 .36-.48V3.5a.5.5 0 0 0-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"
+                  />
+                </svg>
+                Mapa
+              </h3>
+              <p>
+                Mapa em tela cheia com a sua posição. Toque em qualquer ponto para ver o endereço
+                daquele lugar.
+              </p>
+            </li>
+            <li class="feature">
+              <h3>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path
+                    fill="currentColor"
+                    d="M5 9.2h3V19H5V9.2zM10.6 5h2.8v14h-2.8V5zm5.6 8H19v6h-2.8v-6z"
+                  />
+                </svg>
+                Dados do município
+              </h3>
+              <p>
+                População estimada, área, densidade demográfica e código do município, a partir dos
+                dados públicos do IBGE.
+              </p>
+            </li>
+            <li class="feature">
+              <h3>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path
+                    fill="currentColor"
+                    d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
+                  />
+                </svg>
+                Arredores
+              </h3>
+              <p>
+                Restaurantes, farmácias, hospitais, cafés, supermercados e pontos turísticos perto
+                de você. E a sua posição aberta num app de mapas para traçar a rota.
+              </p>
+            </li>
+            <li class="feature">
+              <h3>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path
+                    fill="currentColor"
+                    d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.94 3A8.99 8.99 0 0 0 13 3.06V1h-2v2.06A8.99 8.99 0 0 0 3.06 11H1v2h2.06A8.99 8.99 0 0 0 11 20.94V23h2v-2.06A8.99 8.99 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"
+                  />
+                </svg>
+                Conversor de coordenadas
+              </h3>
+              <p>
+                Digite uma latitude e uma longitude e veja o endereço correspondente. E um histórico
+                dos lugares por onde você passou com o app aberto.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="shots-section" aria-labelledby="telas-titulo">
+        <div class="wrap">
+          <h2 id="telas-titulo">Telas do app</h2>
+          <p class="section-intro">
+            Capturas da versão 1.0, com a posição simulada na Avenida Paulista, em São Paulo.
+          </p>
+          <ul class="shots">
+            <li>
+              <figure>
+                <div class="phone">
+                  <img
+                    src="images/03-mapa.webp"
+                    width="540"
+                    height="960"
+                    loading="lazy"
+                    alt="Aba Mapa: mapa da região da Avenida Paulista com o marcador da posição e o cartão Localização atual."
+                  />
+                </div>
+                <figcaption>Mapa com a posição atual</figcaption>
+              </figure>
+            </li>
+            <li>
+              <figure>
+                <div class="phone">
+                  <img
+                    src="images/04-cidade.webp"
+                    width="540"
+                    height="960"
+                    loading="lazy"
+                    alt="Aba Cidade: dados do IBGE de São Paulo, com população, área, densidade e código do município."
+                  />
+                </div>
+                <figcaption>Dados do município (IBGE)</figcaption>
+              </figure>
+            </li>
+            <li>
+              <figure>
+                <div class="phone">
+                  <img
+                    src="images/06-conversor.webp"
+                    width="540"
+                    height="960"
+                    loading="lazy"
+                    alt="Aba Conversor: latitude -22.9068 e longitude -43.1729 convertidas no endereço Centro, Rio de Janeiro."
+                  />
+                </div>
+                <figcaption>Conversor de coordenadas</figcaption>
+              </figure>
+            </li>
+            <li>
+              <figure>
+                <div class="phone">
+                  <img
+                    src="images/07-historico.webp"
+                    width="540"
+                    height="960"
+                    loading="lazy"
+                    alt="Histórico de navegação com três ruas visitadas: Avenida Paulista, Rua Haddock Lobo e Ciclovia da Avenida Paulista."
+                  />
+                </div>
+                <figcaption>Histórico dos lugares visitados</figcaption>
+              </figure>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="privacidade-titulo">
+        <div class="wrap two-col">
+          <div>
+            <h2 id="privacidade-titulo">Privacidade em primeiro lugar</h2>
+            <p class="section-intro">
+              O app precisa saber onde você está para funcionar, e usa essa informação só para isso.
+            </p>
+            <ul class="checks">
+              <li>A localização só é usada com o app aberto. Nada é rastreado em segundo plano.</li>
+              <li>Sem cadastro, sem anúncios e sem analytics.</li>
+              <li>O histórico fica só na memória do aparelho e some quando o app é fechado.</li>
+              <li>
+                Para obter o endereço, as coordenadas são enviadas aos serviços do OpenStreetMap. Os
+                detalhes estão na
+                <a href="https://mpbarbosa.github.io/ondeestou/privacidade/"
+                  >política de privacidade</a
+                >.
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 id="situacao-titulo">Situação do projeto</h2>
+            <p class="section-intro">O app ainda não está na loja. Este é o caminho até lá.</p>
+            <ol class="timeline" aria-labelledby="situacao-titulo">
+              <li class="done">
+                <strong>Versão 1.0 pronta</strong>
+                <span>Ícone próprio, política de privacidade e ficha da loja concluídos.</span>
+              </li>
+              <li class="now">
+                <strong
+                  >Teste fechado no Google Play
+                  <span class="status-tag">próximo passo</span></strong
+                >
+                <span>
+                  A Google exige pelo menos 12 testadores inscritos por 14 dias seguidos antes de
+                  liberar a publicação.
+                </span>
+              </li>
+              <li>
+                <strong>Publicação no Google Play</strong>
+                <span>Disponível para Android 10 ou mais novo.</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section id="testar" class="cta" aria-labelledby="testar-titulo">
+        <div class="wrap cta-grid">
+          <div>
+            <h2 id="testar-titulo">Quer testar antes de todo mundo?</h2>
+            <p class="section-intro">
+              Procuro testadores para o teste fechado no Google Play. Você recebe o app antes do
+              lançamento e ajuda a deixá-lo pronto.
+            </p>
+            <ol class="steps">
+              <li>Deixe o seu nome e o e-mail da sua conta Google.</li>
+              <li>Quando o teste abrir, você recebe um convite para instalar pelo Google Play.</li>
+              <li>Fique inscrito no teste por 14 dias seguidos e conte o que achou.</li>
+            </ol>
+          </div>
+
+          <form
+            class="form-card"
+            action="https://formspree.io/f/xrevgvda"
+            method="POST"
+            aria-labelledby="testar-titulo"
+          >
+            <input type="hidden" name="_subject" value="Onde Estou: quero ser testador" />
+            <input type="hidden" name="origem" value="ondeestou.mpbarbosa.com" />
+            <label class="honeypot" aria-hidden="true">
+              Não preencha
+              <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+            </label>
+
+            <label for="tester-name">Nome</label>
+            <input type="text" id="tester-name" name="name" autocomplete="name" required />
+
+            <label for="tester-email">E-mail da conta Google</label>
+            <span class="hint" id="tester-email-hint">
+              É o e-mail que você usa no Google Play no seu Android.
+            </span>
+            <input
+              type="email"
+              id="tester-email"
+              name="email"
+              autocomplete="email"
+              aria-describedby="tester-email-hint"
+              required
+            />
+
+            <button class="btn" type="submit">Quero ser testador</button>
+            <p class="fine">O e-mail é usado só para o convite do teste no Google Play.</p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <p>
+          Endereços, mapas e lugares próximos: © colaboradores do
+          <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Dados dos municípios:
+          IBGE (Localidades, Malhas Municipais e SIDRA). O Onde Estou não tem vínculo com o IBGE nem
+          com o governo.
+        </p>
+        <p>
+          Um projeto de <a href="https://mpbarbosa.com/">Marcelo Pereira Barbosa</a>.
+          <a href="https://mpbarbosa.github.io/ondeestou/privacidade/">Política de privacidade</a>.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
