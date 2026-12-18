@@ -382,12 +382,15 @@ FILES TO SYNC:
     - ondeestou/ (Onde Estou app landing page, served at ondeestou.mpbarbosa.com)
     - experiencia/ and projetos/ (pt-BR topic pages; the en/ ones ride with en/)
     - music_in_numbers/src/ (Music in Numbers sibling project)
-    - guia_js/ (Guia JS sibling project)
     - monitora_vagas/src/ (Monitora Vagas legacy implementation)
     - monitora_vagas/public/ (Monitora Vagas modern v2.0.0)
     - busca_vagas/client/public/ (Busca Vagas frontend)
     - busca_vagas/src/ (Busca Vagas API server - backend only)
     - Additional resources can be added by extending this script
+
+NOT SYNCED (owned by another pipeline):
+    - guia_js/ — published by ../guia_js/scripts/deploy.sh, never by this
+      script. Step 1 leaves both \$STAGING_DIR/guia_js and ../guia_js untouched.
 
 EOF
 }
@@ -798,124 +801,24 @@ copy_music_in_numbers_project() {
     return 0
 }
 
-# Copy Guia JS sibling project
-copy_guia_js_project() {
-    print_step "Copying Guia JS project content"
-    
-    # Guia JS sibling project deployment
-    # Location: ../guia_js
-    # Strategy: Run Vite production build (npm run build) then copy dist/ folder.
-    #           Falls back to src/ with a warning if dist/ is unavailable after build.
-
-    # Declaration - SC2155
-    local source_project
-    local dest_dir
-    local copy_source
-
-    source_project="$PROJECT_ROOT/../guia_js"
-    dest_dir="$STAGING_DIR/guia_js"
-    
-    # Check if sibling project exists
-    if [[ ! -d "$source_project" ]]; then
-        print_warning "Guia JS sibling project not found"
-        print_info "  Expected location: $source_project"
-        print_info "  Skipping Guia Turistico deployment"
-        return 0
-    fi
-
-    # --- Resolve copy source: prefer Vite dist/, fall back to src/ ---
-    _resolve_guia_js_source() {
-        # Attempt Vite production build if package.json defines a build script
-        if [[ -f "$source_project/package.json" ]] && grep -q '"build"' "$source_project/package.json"; then
-            print_info "  Running Vite production build for Guia JS..."
-            if (cd "$source_project" && npm run build --silent 2>&1); then
-                print_success "  Vite build succeeded"
-            else
-                print_warning "  Vite build failed; will attempt fallback"
-            fi
-        fi
-
-        if [[ -d "$source_project/dist" ]]; then
-            copy_source="$source_project/dist"
-        elif [[ -d "$source_project/src" ]]; then
-            print_warning "Guia JS dist/ not found after build; falling back to src/"
-            copy_source="$source_project/src"
-        else
-            copy_source=""
-        fi
-    }
-
-    if [[ "$DRY_RUN" == "false" ]]; then
-        # Create destination directory
-        mkdir -p "$dest_dir"
-
-        _resolve_guia_js_source
-
-        if [[ -n "$copy_source" ]]; then
-            # Declaration - SC2155
-            local src_html
-            local src_js
-            local src_css
-            local src_dirs
-
-            src_html=$(find "$copy_source" -type f -name "*.html" 2>/dev/null | wc -l)
-            src_js=$(find "$copy_source" -type f \( -name "*.js" -o -name "*.mjs" \) 2>/dev/null | wc -l)
-            src_css=$(find "$copy_source" -type f -name "*.css" 2>/dev/null | wc -l)
-            src_dirs=$(find "$copy_source" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l)
-            
-            # Copy production build output
-            cp -r "$copy_source"/. "$dest_dir/"
-            print_success "Copied: Guia Turistico $(basename "$copy_source")/ ($src_html HTML, $src_js JS, $src_css CSS files, $src_dirs subdirectories)"
-            
-            if [[ "$VERBOSE" == "true" ]]; then
-                print_info "  Source: $copy_source"
-                print_info "  Destination: $dest_dir"
-                print_info "  HTML files: $src_html"
-                print_info "  JavaScript files: $src_js"
-                print_info "  CSS files: $src_css"
-                print_info "  Subdirectories: $src_dirs"
-            fi
-        else
-            print_warning "Guia Turistico: no dist/ or src/ folder found; skipping"
-        fi
-    else
-        print_info "[DRY RUN] Would build and copy Guia Turistico project"
-
-        # Resolve without actually building in dry-run
-        if [[ -d "$source_project/dist" ]]; then
-            copy_source="$source_project/dist"
-        elif [[ -d "$source_project/src" ]]; then
-            copy_source="$source_project/src"
-            print_warning "  [DRY RUN] dist/ not found; would fall back to src/"
-        else
-            copy_source=""
-        fi
-
-        if [[ -n "$copy_source" ]]; then
-            # Declaration - SC2155
-            local src_html
-            local src_js
-            local src_css
-            local src_dirs
-        
-            src_html=$(find "$copy_source" -type f -name "*.html" 2>/dev/null | wc -l)
-            src_js=$(find "$copy_source" -type f \( -name "*.js" -o -name "*.mjs" \) 2>/dev/null | wc -l)
-            src_css=$(find "$copy_source" -type f -name "*.css" 2>/dev/null | wc -l)
-            src_dirs=$(find "$copy_source" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l)
-            
-            print_info "  Source (would use): $copy_source"
-            print_info "  Destination: $dest_dir"
-            print_info "  HTML files to copy: $src_html"
-            print_info "  JavaScript files to copy: $src_js"
-            print_info "  CSS files to copy: $src_css"
-            print_info "  Subdirectories to copy: $src_dirs"
-        else
-            print_warning "  [DRY RUN] No dist/ or src/ folder found"
-        fi
-    fi
-    
-    return 0
-}
+# guia_js/ is NOT copied by this script, and must not be.
+#
+# Staging's guia_js/ (served at guia.mpbarbosa.com; mpbarbosa.com/guia_js/ answers
+# 301 there) is published by guia_js's own pipeline, ../guia_js/scripts/deploy.sh,
+# which refuses a dirty tree, rsyncs a fresh dist/ and commits it on its own as
+# "chore(deploy): publish guia_js <version> (<sha>)". Every write to staging's
+# guia_js/ since 2026-12-10 is one of those commits.
+#
+# Step 1 used to run `npm run build` in ../guia_js and `cp -r dist/.` over it,
+# checking neither branch, nor tree, nor version. So a site deploy republished
+# whatever branch that checkout was on (the last site deploy to carry guia_js
+# files was v1.1.39, 2026-12-03). On 2026-12-17 a build of feat/sync-ondeestou-batch1 dropped
+# every og:/twitter tag from guia_js/index.html, left ~29 stale assets untracked
+# in staging and rewrote the tracked ../guia_js/dist/index.html -- caught only
+# because staging was reverted by hand before the commit. There is no flag to
+# bring it back: to publish guia_js, run its deploy.sh from ../guia_js.
+# sync_to_public.test.js runs --step1 against a sentinel guia_js and fails if
+# either side is touched.
 
 # Copy Monitora Vagas sibling project
 copy_monitora_vagas_project() {
@@ -1606,7 +1509,6 @@ execute_step_1() {
     copy_webfonts
     copy_images
     copy_music_in_numbers_project
-    copy_guia_js_project
     copy_monitora_vagas_project
     copy_busca_vagas_project
     copy_additional_resources

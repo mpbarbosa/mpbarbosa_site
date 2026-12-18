@@ -595,6 +595,125 @@ describe('sync_to_staging.sh - Comprehensive Test Suite', () => {
     }, 60000);
   });
 
+  // guia_js/ in staging belongs to guia_js's own pipeline (../guia_js/scripts/deploy.sh).
+  // Step 1 used to `npm run build` in ../guia_js and copy dist/ over staging's guia_js/
+  // with no branch, tree or version check; on 2026-12-17 that republished a feature
+  // branch and dirtied the guia_js repo. This runs --step1 for real, in a scratch tree
+  // with a sentinel guia_js on both sides, and fails if either side is touched.
+  describe('Step 1 leaves guia_js alone (runs the script)', () => {
+    let scratch;
+    let siteRoot;
+    let stagingDir;
+    let guiaRepo;
+    let scriptCopy;
+    let bin;
+
+    const snapshot = (dir) => {
+      const files = {};
+      const walk = (current) => {
+        fs.readdirSync(current, { withFileTypes: true }).forEach((entry) => {
+          const full = path.join(current, entry.name);
+          if (entry.isDirectory()) {
+            walk(full);
+          } else {
+            files[path.relative(dir, full)] = fs.readFileSync(full, 'utf8');
+          }
+        });
+      };
+      walk(dir);
+      return files;
+    };
+
+    beforeAll(() => {
+      scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'step1-guia-'));
+      siteRoot = path.join(scratch, 'site');
+      stagingDir = path.join(scratch, 'mpbarbosa.com');
+      guiaRepo = path.join(scratch, 'guia_js');
+      bin = path.join(scratch, 'bin');
+
+      // The site: the script, the marker validate_environment looks for, and the
+      // real src/ minus what step 1 never reads.
+      scriptCopy = path.join(siteRoot, 'shell_scripts', 'sync_to_staging.sh');
+      fs.mkdirSync(path.dirname(scriptCopy), { recursive: true });
+      fs.copyFileSync(syncScript, scriptCopy);
+      fs.mkdirSync(path.join(siteRoot, '.github'));
+      fs.writeFileSync(path.join(siteRoot, '.github', 'copilot-instructions.md'), '');
+      fs.cpSync(path.join(projectRoot, 'src'), path.join(siteRoot, 'src'), {
+        recursive: true,
+        filter: (src) => !/[\\/](node_modules|__tests__|coverage)$/.test(src),
+      });
+
+      // Staging, holding the published guia_js.
+      fs.mkdirSync(path.join(stagingDir, 'guia_js'), { recursive: true });
+      fs.writeFileSync(path.join(stagingDir, 'guia_js', 'index.html'), 'published 0.28.26\n');
+
+      // The sibling checkout, on a branch nobody meant to publish: a dist/ that
+      // must not reach staging, and a build script that must not run.
+      fs.mkdirSync(path.join(guiaRepo, 'dist', 'assets'), { recursive: true });
+      fs.mkdirSync(path.join(guiaRepo, 'src'));
+      fs.writeFileSync(path.join(guiaRepo, 'dist', 'index.html'), 'feature branch build\n');
+      fs.writeFileSync(path.join(guiaRepo, 'dist', 'assets', 'stale-abc123.js'), '// stale\n');
+      fs.writeFileSync(path.join(guiaRepo, 'src', 'index.html'), 'feature branch src\n');
+      fs.writeFileSync(
+        path.join(guiaRepo, 'package.json'),
+        JSON.stringify({ name: 'guia_js', scripts: { build: 'vite build' } }),
+      );
+
+      // Any npm the script reaches for leaves a mark instead of building.
+      fs.mkdirSync(bin);
+      fs.writeFileSync(
+        path.join(bin, 'npm'),
+        `#!/bin/sh\necho "$PWD $*" >> "${path.join(scratch, 'npm-calls.log')}"\n`,
+        { mode: 0o755 },
+      );
+    });
+
+    afterAll(() => {
+      fs.rmSync(scratch, { recursive: true, force: true });
+    });
+
+    test('--step1 neither builds ../guia_js nor writes $STAGING_DIR/guia_js', () => {
+      const guiaBefore = snapshot(guiaRepo);
+      const stagedBefore = snapshot(path.join(stagingDir, 'guia_js'));
+
+      const result = spawnSync('bash', [scriptCopy, '--step1', '--no-backup'], {
+        encoding: 'utf8',
+        env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+      });
+      const output = `${result.stdout}${result.stderr}`;
+
+      // Not vacuous: step 1 ran to the end, past where the guia_js copy used to sit.
+      expect({ status: result.status, tail: output.slice(-2000) }).toEqual({
+        status: 0,
+        tail: expect.stringContaining('Step 1 completed'),
+      });
+      expect(fs.existsSync(path.join(stagingDir, 'index.html'))).toBe(true);
+
+      expect(snapshot(path.join(stagingDir, 'guia_js'))).toEqual(stagedBefore);
+      expect(snapshot(guiaRepo)).toEqual(guiaBefore);
+      expect(fs.existsSync(path.join(scratch, 'npm-calls.log'))).toBe(false);
+    }, 60000);
+
+    test('--step1 --dry-run does not plan a guia_js copy either', () => {
+      const result = spawnSync('bash', [scriptCopy, '--step1', '--dry-run'], {
+        encoding: 'utf8',
+        env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+      });
+
+      expect(result.status).toBe(0);
+      expect(`${result.stdout}${result.stderr}`).not.toMatch(/Guia (JS|Turistico)/);
+    }, 60000);
+
+    test('--help names guia_js as not synced, and as owned by its own deploy.sh', () => {
+      const result = spawnSync('bash', [scriptCopy, '--help'], { encoding: 'utf8' });
+      const [toSync, notSynced = ''] = result.stdout.split('NOT SYNCED');
+
+      expect(toSync).not.toContain('guia_js');
+      expect(notSynced).toContain('guia_js/');
+      expect(notSynced).toContain('../guia_js/scripts/deploy.sh');
+    });
+  });
+
   describe('Music in Numbers Integration', () => {
     let scriptContent;
 

@@ -177,7 +177,7 @@ The projects linked from the landing page (`guia_js/`, `music_in_numbers/`, `mon
 
 Two-step pipeline managed by `shell_scripts/`:
 
-1. `shell_scripts/sync_to_staging.sh` — copies `src/` into `../mpbarbosa.com/` (a separate git repo used as versioned staging); `--step2` mode promotes staging to a production dir
+1. `shell_scripts/sync_to_staging.sh` — copies `src/` into `../mpbarbosa.com/` (a separate git repo used as versioned staging); `--step2` mode promotes staging to a production dir. ⚠️ **Step 1 does not touch `guia_js/`**, on either side: staging's `guia_js/` (served at `guia.mpbarbosa.com`) is published only by `../guia_js/scripts/deploy.sh`, which refuses a dirty tree and commits as `chore(deploy): publish guia_js <version> (<sha>)`. Step 1 used to `npm run build` in `../guia_js` and copy `dist/` over it with no branch or tree check; on 2026-12-17 that republished a feature branch (og:/twitter tags gone, ~29 stale assets) and dirtied the guia_js repo. It was removed, not flagged; `sync_to_public.test.js` runs `--step1` against a sentinel guia_js and fails if it comes back.
 2. `shell_scripts/deploy_to_webserver.sh` — copies staging to the production web server directory; supports `--dry-run`
 
 `shell_scripts/prod_deploy.sh` is the full production deploy, and you **run it on your workstation**: it ships itself to the prod host through `run_on_prod_via_ssm.sh` and carries on running there, so there is nothing to run by hand on the box.
