@@ -120,7 +120,7 @@ describe('Onde Estou landing page', () => {
     // The app is in development: a store link on the landing page reads as a
     // promise that anyone can install it. Only the tester guide may link the
     // listing, which opens for testers alone.
-    expect(html).not.toMatch(/play\.google\.com\/(store|apps\/internaltest)/);
+    expect(html).not.toMatch(/play\.google\.com\/(store|apps\/(internaltest|testing))/);
   });
 
   test('sends people to the tester guide', () => {
