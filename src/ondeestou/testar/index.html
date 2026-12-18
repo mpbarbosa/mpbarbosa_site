@@ -34,8 +34,10 @@
       (2.75:1 on white); text uses --orange-ink (4.96:1).
 
       The Play facts on this page (links, messages, version) were checked in
-      the Play Console on 2026-12-17 by the ondeestou repo. They change when the
-      closed test opens: it gets a NEW sign-up link.
+      the Play Console on 2026-12-17 by the ondeestou repo. The closed test
+      opened that same day with version 1.2.0 and its own sign-up link
+      (apps/testing/<package>); the internal test (apps/internaltest/...) is
+      over, and nothing here should send people to it any more.
     -->
     <style>
       :root {
@@ -462,18 +464,18 @@
           <ul class="status">
             <li>
               <span class="tag">Agora</span>
-              <h3>Teste interno, versão 1.2.0</h3>
+              <h3>Teste fechado, versão 1.2.0</h3>
               <p>
-                Aberto para as contas que já estão na lista. É para ele o link de inscrição desta
-                página.
+                Aberto para as contas que estão na lista. É para ele o link de inscrição desta
+                página. Quem entrou no teste interno precisa entrar de novo, por este link.
               </p>
             </li>
             <li class="later">
               <span class="tag">Próximo passo</span>
-              <h3>Teste fechado: 12 testadores por 14 dias</h3>
+              <h3>Publicação no Google Play</h3>
               <p>
-                Ainda não abriu. Quando abrir, terá <strong>outro link de inscrição</strong>, e cada
-                pessoa precisará entrar de novo por ele.
+                A Google só libera a publicação depois de pelo menos 12 testadores ficarem inscritos
+                no teste fechado por 14 dias seguidos.
               </p>
             </li>
           </ul>
@@ -543,11 +545,8 @@
                   muitos celulares abrem links do Google Play direto na loja, e ela pula a página do
                   convite. Se o celular abrir a loja, copie o link e cole na barra do Chrome.
                 </p>
-                <a
-                  class="join"
-                  href="https://play.google.com/apps/internaltest/4700117450055967863"
-                >
-                  Link de inscrição do teste interno
+                <a class="join" href="https://play.google.com/apps/testing/com.mpb.ondeestou">
+                  Link de inscrição do teste fechado
                   <span aria-hidden="true">
                     <svg
                       viewBox="0 0 24 24"
