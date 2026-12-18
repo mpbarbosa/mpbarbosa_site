@@ -93,6 +93,10 @@
         html {
           scroll-behavior: auto;
         }
+
+        .guide-link span {
+          transition: none;
+        }
       }
 
       body {
@@ -806,6 +810,85 @@
         left: -9999px;
       }
 
+      /* Already-invited testers' way in: its own card, not a link in the fine print. */
+      .guide-cta {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 1.5rem;
+        align-items: center;
+        max-width: 60rem;
+        margin: 1.5rem auto 0;
+        padding: 1.5rem;
+        border: 2px solid var(--orange);
+        border-radius: var(--radius);
+        background: #fff;
+        box-shadow: 0 30px 40px -30px rgba(30, 30, 30, 0.3);
+        text-align: left;
+      }
+
+      .guide-icon {
+        display: grid;
+        place-items: center;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: var(--card-ink);
+      }
+
+      .guide-icon svg {
+        width: 26px;
+        height: 26px;
+      }
+
+      .guide-cta h3 {
+        margin: 0;
+        font-size: 1.25rem;
+        line-height: 1.4;
+      }
+
+      .guide-cta p {
+        margin: 0.25rem 0 0;
+        color: var(--muted);
+        font-size: 0.9375rem;
+        line-height: 1.5;
+      }
+
+      .guide-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.5rem 0.5rem 0.5rem 1.5rem;
+        border-radius: 42px;
+        background: var(--orange-ink);
+        color: #fff;
+        font-weight: 600;
+        line-height: 1.4;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .guide-link span {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--ink);
+      }
+
+      .guide-link svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .guide-link span {
+        transition: transform 0.2s;
+      }
+
+      .guide-link:hover span {
+        transform: translateX(3px);
+      }
+
       /* ---------- footer ---------- */
 
       footer {
@@ -922,6 +1005,17 @@
 
         .signup button {
           justify-self: start;
+        }
+
+        .guide-cta {
+          grid-template-columns: auto 1fr;
+          align-items: start;
+        }
+
+        .guide-link {
+          grid-column: 1 / -1;
+          justify-self: start;
+          white-space: normal;
         }
 
         .step {
@@ -1380,10 +1474,47 @@
           <p class="fine" id="tester-email-hint">
             Precisa ser o login de uma Conta Google, o mesmo da Play Store do seu Android. Não há
             e-mail de confirmação: quando o seu e-mail entrar na lista, o Marcelo avisa. Ele serve
-            só para isso. Já recebeu o link? Siga o
-            <a href="testar/">guia do testador</a>.
+            só para isso.
           </p>
         </form>
+
+        <aside class="guide-cta" aria-labelledby="guia-titulo">
+          <span class="guide-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#fff"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5" />
+              <path d="M8 7h8M8 11h6" />
+            </svg>
+          </span>
+          <div>
+            <h3 id="guia-titulo">Já recebeu o link de inscrição?</h3>
+            <p>
+              O guia do testador mostra, passo a passo, como entrar no teste, instalar o app pela
+              Play Store e o que fazer se algo der errado.
+            </p>
+          </div>
+          <a class="guide-link" href="testar/">
+            Abrir o guia do testador
+            <span aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#fff"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </span>
+          </a>
+        </aside>
       </section>
     </main>
 
