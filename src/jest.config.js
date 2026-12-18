@@ -84,6 +84,7 @@ export default {
         '**/__tests__/build_stamp.test.js',
         '**/__tests__/html_functionality.test.js',
         '**/__tests__/layouts.test.js',
+        '**/__tests__/og_images.test.js',
         '**/__tests__/ondeestou_page.test.js',
         '**/__tests__/project_navigation.test.js',
         '**/__tests__/shell_integration.test.js',
