@@ -17,7 +17,7 @@
 
 ## In testing
 
-- [Onde Estou](https://ondeestou.mpbarbosa.com): Android app that shows and speaks the Brazilian street address you are at — the Android port of Guia Turístico. Kotlin, Jetpack Compose, Material 3, MapLibre. 519 unit tests, 34 instrumented tests, 334 commits. Internal testing live on Google Play at version 1.2.0; public release waits on the closed test.
+- [Onde Estou](https://ondeestou.mpbarbosa.com): Android app that shows and speaks the Brazilian street address you are at — the Android port of Guia Turístico. Kotlin, Jetpack Compose, Material 3, MapLibre. 519 unit tests, 34 instrumented tests, 334 commits. Closed test open on Google Play at version 1.2.0; public release follows once at least 12 testers have stayed for 14 consecutive days.
 
 ## Experience
 
