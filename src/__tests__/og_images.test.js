@@ -89,6 +89,7 @@ describe('og:image on every page', () => {
   test.each([
     [path.join('en', 'singularity', 'index.html'), 'og-card-singularity.jpg'],
     [path.join('cv', 'index.html'), 'og-card-cv.jpg'],
+    [path.join('projetos', 'index.html'), 'og-card-projetos.jpg'],
   ])('%s has its own card (%s)', (rel, card) => {
     const page = pages.find((p) => p.rel === rel);
     expect(meta(page.html, 'og:image')).toBe(`https://mpbarbosa.com/images/${card}`);
