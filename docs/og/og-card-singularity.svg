@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- Source of src/images/og-card-singularity.jpg, the link-preview image of
+       /en/singularity/. Colours are the page's own: theme #0b1220 and the
+       #7ecfff -> #a78bfa accent of its "Back this mission" button. Regenerate:
+       inkscape docs/og/og-card-singularity.svg -w 1200 -h 630 -o /tmp/og.png &&
+       convert /tmp/og.png -strip -quality 85 src/images/og-card-singularity.jpg -->
+  <defs>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7ecfff"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.85" cy="0.1" r="0.7">
+      <stop offset="0" stop-color="#a78bfa" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#a78bfa" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#0b1220"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <rect x="80" y="96" width="64" height="6" rx="3" fill="url(#accent)"/>
+  <g font-family="Inter" fill="#ffffff">
+    <text x="80" y="150" font-size="26" font-weight="600" letter-spacing="4" fill="#7ecfff">THE MISSION</text>
+    <text x="80" y="250" font-size="92" font-weight="800" letter-spacing="-2" fill="url(#accent)">ai_workflow</text>
+    <text x="80" y="330" font-size="44" font-weight="500">The automation layer that makes</text>
+    <text x="80" y="388" font-size="44" font-weight="500">AI-assisted development reliable.</text>
+  </g>
+  <rect x="80" y="450" width="560" height="76" rx="38" fill="url(#accent)"/>
+  <text x="360" y="499" text-anchor="middle" font-family="Inter" font-size="30" font-weight="700" fill="#0a0a0f">Back this mission on Singularity →</text>
+  <text x="1120" y="575" text-anchor="end" font-family="Inter" font-size="24" font-weight="500" fill="#ffffff" fill-opacity="0.55">mpbarbosa.com · open source, MIT</text>
+</svg>
