@@ -21,13 +21,24 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const srcDir = path.resolve(__dirname, '..');
 const pageDir = path.join(srcDir, 'ondeestou');
-const html = fs.readFileSync(path.join(pageDir, 'index.html'), 'utf8');
-const doc = new JSDOM(html).window.document;
-
 const CANONICAL = 'https://ondeestou.mpbarbosa.com/';
 
-// Every URL the page makes the browser fetch or follow, with where it came from.
-const references = () => [
+// Every page served from the folder. testar/ is the tester guide, linked from
+// the landing page's #testar section; it reaches the shared favicon and images
+// with ../, which stays inside the folder and so inside the subdomain.
+const PAGES = ['index.html', 'testar/index.html'].map((file) => {
+  const html = fs.readFileSync(path.join(pageDir, file), 'utf8');
+  return {
+    file,
+    html,
+    dir: path.dirname(path.join(pageDir, file)),
+    doc: new JSDOM(html).window.document,
+    canonical: CANONICAL + file.replace(/index\.html$/, ''),
+  };
+});
+
+// Every URL a page makes the browser fetch or follow.
+const references = ({ doc, html }) => [
   ...[...doc.querySelectorAll('[src]')].map((el) => el.getAttribute('src')),
   ...[...doc.querySelectorAll('link[href]')].map((el) => el.getAttribute('href')),
   ...[...doc.querySelectorAll('a[href]')].map((el) => el.getAttribute('href')),
@@ -37,23 +48,37 @@ const references = () => [
       .split(',')
       .map((part) => part.trim().split(/\s+/)[0]),
   ),
+  // url(...) in the inline stylesheet and in style="" attributes: the hero map
+  // and the step cards are CSS backgrounds, which the selectors above miss.
+  // data: URIs are inline, not fetched, so they are left out.
+  ...[...html.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)]
+    .map((m) => m[1])
+    .filter((url) => !url.startsWith('data:') && !url.startsWith('#')),
 ];
 
 const isExternal = (url) => /^(https?:)?\/\//.test(url) || /^(mailto|tel):/.test(url);
+const localRefs = (page) =>
+  references(page).filter((url) => !isExternal(url) && !url.startsWith('#'));
+const resolve = (page, url) => {
+  const target = path.resolve(page.dir, url.split(/[?#]/)[0]);
+  return url.endsWith('/') || url === '.' ? path.join(target, 'index.html') : target;
+};
 
-describe('Onde Estou landing page', () => {
+describe.each(PAGES)('Onde Estou page $file', (page) => {
+  const { doc, html } = page;
+
   test('never reaches outside its own folder', () => {
-    const escaping = references().filter(
+    // Root-absolute paths work on the subdomain but not at
+    // mpbarbosa.com/ondeestou/; ../ is fine only while it stays in the folder.
+    const escaping = localRefs(page).filter(
       (url) =>
-        !isExternal(url) && !url.startsWith('#') && (url.startsWith('/') || url.includes('..')),
+        url.startsWith('/') || !(resolve(page, url) + path.sep).startsWith(pageDir + path.sep),
     );
     expect(escaping).toEqual([]);
   });
 
   test('every local file it references is in the folder', () => {
-    const missing = references()
-      .filter((url) => !isExternal(url) && !url.startsWith('#') && url !== './')
-      .filter((url) => !fs.existsSync(path.join(pageDir, url.split(/[?#]/)[0])));
+    const missing = localRefs(page).filter((url) => !fs.existsSync(resolve(page, url)));
     expect(missing).toEqual([]);
   });
 
@@ -62,27 +87,44 @@ describe('Onde Estou landing page', () => {
     expect(scripts).toEqual([]);
   });
 
-  test('declares the subdomain as canonical, and the share image lives there', () => {
-    expect(doc.querySelector('link[rel="canonical"]').getAttribute('href')).toBe(CANONICAL);
-    expect(doc.querySelector('meta[property="og:url"]').getAttribute('content')).toBe(CANONICAL);
+  test('declares its own subdomain URL as canonical, and the share image lives there', () => {
+    expect(doc.querySelector('link[rel="canonical"]').getAttribute('href')).toBe(page.canonical);
+    expect(doc.querySelector('meta[property="og:url"]').getAttribute('content')).toBe(
+      page.canonical,
+    );
 
     const ogImage = doc.querySelector('meta[property="og:image"]').getAttribute('content');
     expect(ogImage.startsWith(CANONICAL)).toBe(true);
     expect(fs.existsSync(path.join(pageDir, ogImage.slice(CANONICAL.length)))).toBe(true);
   });
 
-  test('every image has alt text', () => {
+  test('every image has an alt attribute', () => {
+    // alt="" is allowed only where the image sits beside its own text label.
     const bare = [...doc.querySelectorAll('img')].filter(
-      (img) => !(img.getAttribute('alt') || '').trim(),
+      (img) =>
+        !img.hasAttribute('alt') ||
+        (!img.getAttribute('alt').trim() && !img.parentElement.textContent.trim()),
     );
     expect(bare.map((img) => img.getAttribute('src'))).toEqual([]);
   });
 
   test('does not claim the app is already on the store', () => {
-    // The app is in development: the store listing exists, the Play account
-    // does not yet. A store link or a "baixe agora" would be a false promise.
-    expect(html).not.toMatch(/play\.google\.com\/store/);
     expect(html).not.toMatch(/baixe (agora|já)|disponível no google play/i);
+  });
+});
+
+describe('Onde Estou landing page', () => {
+  const { html } = PAGES[0];
+
+  test('links no store listing', () => {
+    // The app is in development: a store link on the landing page reads as a
+    // promise that anyone can install it. Only the tester guide may link the
+    // listing, which opens for testers alone.
+    expect(html).not.toMatch(/play\.google\.com\/(store|apps\/internaltest)/);
+  });
+
+  test('sends people to the tester guide', () => {
+    expect(PAGES[0].doc.querySelector('a[href="testar/"]')).not.toBeNull();
   });
 
   test('sync_to_staging.sh copies the folder', () => {
