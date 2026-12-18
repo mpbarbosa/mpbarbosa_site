@@ -15,6 +15,10 @@
 - [Agora na Copa 2026](https://copa2026.mpbarbosa.com): Companion app for the FIFA World Cup 2026. React 19, TypeScript, Express, AWS. Monte Carlo qualification simulator using a Dixon-Coles model with the Article 13 FIFA tie-breaking criteria; per-integration fallbacks (FIFA API, Open-Meteo, Google Trends); nginx and systemd.
 - [Guia Turístico](https://guia.mpbarbosa.com): Real-time location guide for Brazilian addresses. Vue 3, TypeScript, Vite, MapLibre GL, Tailwind, AWS. 4,079 unit tests, 24 end-to-end Playwright specs, 1,284 commits. Continuous GPS tracking, address resolution and municipality data from IBGE including SIDRA statistics and the metropolitan region; interactive map that follows the GPS fix with manual point inspection; offline fallback to the last saved state. Built on the author's own npm packages paraty_geocore.js and ibira.js.
 
+## In testing
+
+- [Onde Estou](https://ondeestou.mpbarbosa.com): Android app that shows and speaks the Brazilian street address you are at — the Android port of Guia Turístico. Kotlin, Jetpack Compose, Material 3, MapLibre. 519 unit tests, 34 instrumented tests, 334 commits. Internal testing live on Google Play at version 1.2.0; public release waits on the closed test.
+
 ## Experience
 
 - **Objective Solutions** (Mar 1999 – Dec 2023), 15 years as Senior Developer and around 10 as Consultant. Telecom billing: the Diginet product and its successor Objective NG, in Smalltalk, Java and PL/SQL on Oracle. Built the Billing and Tax data warehouses in PL/SQL. Consulting on tax, accounting and financial reconciliation, including the functional specification of the credit-card reconciliation system for the acquirer Adiq, in a Scrum team (Feb 2019 – Mar 2020); consulting presentations at Netserv, On and HughesNet; focal point for medical claims at PreventSenior. Four end-to-end data migrations: Oi Cabo (100k subscribers), Compuserve (35k), On (10k), Netserv (10k). Clients: Sky, Telefônica/Vivo, HughesNet, Netserv, PreventSenior.

@@ -131,6 +131,27 @@ Real-time location guide for Brazilian addresses.
 
 ---
 
+## In testing
+
+### Onde Estou
+
+**URL**: https://ondeestou.mpbarbosa.com
+**Status**: Internal testing live on Google Play at version 1.2.0; public release waits on the
+closed test Google requires. Not yet available to the public.
+Android app that shows and speaks the Brazilian street address you are at. The Android port of
+Guia Turístico.
+
+- Stack: Kotlin, Jetpack Compose, Material 3, MapLibre; Android 10 or newer
+- 519 unit tests, 34 instrumented tests
+- 334 commits
+- Same position-acceptance rules as the author's paraty_geocore.js library
+- Announces a street change only after consecutive readings confirm it
+- Map, municipality data from IBGE and nearby places
+- One Nominatim client for the whole app, keeping to the one-request-per-second limit; unit
+  tests never touch the network
+
+---
+
 ## Projects and tooling
 
 ### ai_workflow
