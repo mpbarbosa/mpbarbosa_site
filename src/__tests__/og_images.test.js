@@ -85,10 +85,12 @@ describe('og:image on every page', () => {
     });
   });
 
-  test('the Singularity page has its own card, not the hiring profile one', () => {
-    const page = pages.find(({ rel }) => rel === path.join('en', 'singularity', 'index.html'));
-    expect(meta(page.html, 'og:image')).toBe(
-      'https://mpbarbosa.com/images/og-card-singularity.jpg',
-    );
+  // Pages whose preview must not fall back to the shared profile card.
+  test.each([
+    [path.join('en', 'singularity', 'index.html'), 'og-card-singularity.jpg'],
+    [path.join('cv', 'index.html'), 'og-card-cv.jpg'],
+  ])('%s has its own card (%s)', (rel, card) => {
+    const page = pages.find((p) => p.rel === rel);
+    expect(meta(page.html, 'og:image')).toBe(`https://mpbarbosa.com/images/${card}`);
   });
 });

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- Source of src/images/og-card-cv.jpg, the link-preview image of /cv/.
+       Same family as og-card.jpg (slate-to-ink gradient, Inter, the
+       #9fb3c8 secondary). Keep every claim to what the /cv/ page itself
+       says, and no year count: the page's figure is the one to defend.
+       Regenerate:
+       inkscape docs/og/og-card-cv.svg -w 1200 -h 630 -o /tmp/og.png &&
+       convert /tmp/og.png -strip -quality 85 src/images/og-card-cv.jpg -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#4b5567"/>
+      <stop offset="0.45" stop-color="#22232c"/>
+      <stop offset="1" stop-color="#0d1120"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+
+  <g font-family="Inter">
+    <text x="80" y="128" font-size="26" font-weight="600" letter-spacing="5" fill="#9fb3c8">CURRÍCULO</text>
+    <text x="80" y="228" font-size="76" font-weight="800" letter-spacing="-1" fill="#f5f6fa">Marcelo Pereira Barbosa</text>
+    <text x="80" y="290" font-size="36" font-weight="400" fill="#c9d4e0">Consultor e Engenheiro de Soluções</text>
+  </g>
+
+  <!-- keyword chips: the terms a recruiter searches for, all on the page -->
+  <g font-family="Inter" font-size="24" font-weight="500" fill="#e6ebf2">
+    <rect x="80" y="330" width="247" height="50" rx="25" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.22"/>
+    <text x="203" y="363" text-anchor="middle">Billing de telecom</text>
+    <rect x="341" y="330" width="225" height="50" rx="25" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.22"/>
+    <text x="453" y="363" text-anchor="middle">Oracle · PL/SQL</text>
+    <rect x="580" y="330" width="262" height="50" rx="25" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.22"/>
+    <text x="711" y="363" text-anchor="middle">Oracle → BigQuery</text>
+    <rect x="80" y="394" width="365" height="50" rx="25" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.22"/>
+    <text x="263" y="427" text-anchor="middle">Conciliação fiscal e contábil</text>
+    <rect x="459" y="394" width="462" height="50" rx="25" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.22"/>
+    <text x="691" y="427" text-anchor="middle">Desenvolvimento com agentes de IA</text>
+  </g>
+
+  <!-- document glyph -->
+  <g transform="translate(960 318)">
+    <path d="M0 0h130l50 50v170H0z" fill="#f5f6fa" fill-opacity="0.92"/>
+    <path d="M130 0v50h50" fill="#9fb3c8"/>
+    <g fill="#22232c" fill-opacity="0.75">
+      <rect x="24" y="34" width="80" height="12" rx="6"/>
+      <rect x="24" y="74" width="132" height="8" rx="4"/>
+      <rect x="24" y="96" width="120" height="8" rx="4"/>
+      <rect x="24" y="118" width="132" height="8" rx="4"/>
+      <rect x="24" y="152" width="100" height="8" rx="4"/>
+      <rect x="24" y="174" width="128" height="8" rx="4"/>
+    </g>
+  </g>
+
+  <g font-family="Inter">
+    <text x="80" y="540" font-size="26" font-weight="600" fill="#f5f6fa">Disponível para posições sênior em São Paulo</text>
+    <text x="80" y="580" font-size="22" font-weight="400" fill="#7f97b2">mpbarbosa.com/cv · também em PDF</text>
+  </g>
+</svg>
