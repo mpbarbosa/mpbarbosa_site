@@ -276,6 +276,33 @@
 
         <div class="connector" aria-hidden="true"></div>
 
+        <article class="section-card" aria-labelledby="testing-heading">
+          <h2 id="testing-heading">In testing</h2>
+          <ul class="project-list" role="list">
+            <li>
+              <a href="https://ondeestou.mpbarbosa.com" target="_blank" rel="noopener noreferrer"
+                >Onde Estou</a
+              >
+              — Android app that shows and speaks the address you are at
+              <p class="project-desc">
+                The Android port of Guia Turístico, applying the same position-acceptance rules as
+                the <code>paraty_geocore.js</code> library. It shows the address in large type and
+                reads it aloud, announcing a street change only after consecutive readings confirm
+                it, and adds a map, municipality data from IBGE and nearby places. A single
+                Nominatim client for the whole app keeps to the one-request-per-second limit, and
+                unit tests never touch the network. Internal testing is live on Google Play at
+                version 1.2.0; publication waits on the closed test Google requires.
+                <span class="project-meta"
+                  >Kotlin · Jetpack Compose · Material 3 · MapLibre · Android 10 or newer · 519 unit
+                  tests and 34 instrumented tests · 334 commits</span
+                >
+              </p>
+            </li>
+          </ul>
+        </article>
+
+        <div class="connector" aria-hidden="true"></div>
+
         <article class="section-card" aria-labelledby="experiments-heading">
           <h2 id="experiments-heading">Experiments and tooling</h2>
           <ul class="project-list" role="list">
