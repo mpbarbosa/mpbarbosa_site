@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- Source of src/images/og-card-en-projects.jpg, the link-preview image
+       of /en/projects/. English twin of og-card-projetos.svg; same family as
+       og-card.jpg and og-card-cv.jpg
+       (slate-to-ink gradient, Inter, the #9fb3c8 secondary). Every name,
+       status and stack here is on the /en/projects/ page itself: when
+       a project changes status there (Onde Estou leaving "In testing"),
+       this card and og-card-projetos.svg are stale until both are redrawn.
+       Regenerate:
+       inkscape docs/og/og-card-en-projects.svg -w 1200 -h 630 -o /tmp/og.png &&
+       convert /tmp/og.png -strip -quality 85 src/images/og-card-en-projects.jpg -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#4b5567"/>
+      <stop offset="0.45" stop-color="#22232c"/>
+      <stop offset="1" stop-color="#0d1120"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+
+  <g font-family="Inter">
+    <text x="80" y="108" font-size="26" font-weight="600" letter-spacing="5" fill="#9fb3c8">PROJECTS</text>
+    <text x="80" y="186" font-size="58" font-weight="800" letter-spacing="-1" fill="#f5f6fa">Software built by directing</text>
+    <text x="80" y="254" font-size="58" font-weight="800" letter-spacing="-1" fill="#f5f6fa">AI coding agents</text>
+  </g>
+
+  <!-- the four projects of the page, in its order; pills say the page's own
+       section (In production / In testing) -->
+  <g font-family="Inter">
+    <g transform="translate(80 298)">
+      <rect width="510" height="96" rx="14" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.18"/>
+      <text x="26" y="42" font-size="30" font-weight="700" fill="#f5f6fa">Portal Brasileirão</text>
+      <text x="26" y="74" font-size="21" fill="#9fb3c8">Brazilian Série A companion</text>
+      <rect x="344" y="18" width="140" height="30" rx="15" fill="#34d399" fill-opacity="0.16"/>
+      <text x="414" y="39" font-size="15" font-weight="600" text-anchor="middle" fill="#6ee7b7">IN PRODUCTION</text>
+    </g>
+    <g transform="translate(610 298)">
+      <rect width="510" height="96" rx="14" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.18"/>
+      <text x="26" y="42" font-size="30" font-weight="700" fill="#f5f6fa">Agora na Copa 2026</text>
+      <text x="26" y="74" font-size="21" fill="#9fb3c8">FIFA World Cup 2026 companion</text>
+      <rect x="344" y="18" width="140" height="30" rx="15" fill="#34d399" fill-opacity="0.16"/>
+      <text x="414" y="39" font-size="15" font-weight="600" text-anchor="middle" fill="#6ee7b7">IN PRODUCTION</text>
+    </g>
+    <g transform="translate(80 412)">
+      <rect width="510" height="96" rx="14" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.18"/>
+      <text x="26" y="42" font-size="30" font-weight="700" fill="#f5f6fa">Guia Turístico</text>
+      <text x="26" y="74" font-size="21" fill="#9fb3c8">Real-time location guide</text>
+      <rect x="344" y="18" width="140" height="30" rx="15" fill="#34d399" fill-opacity="0.16"/>
+      <text x="414" y="39" font-size="15" font-weight="600" text-anchor="middle" fill="#6ee7b7">IN PRODUCTION</text>
+    </g>
+    <g transform="translate(610 412)">
+      <rect width="510" height="96" rx="14" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.18"/>
+      <text x="26" y="42" font-size="30" font-weight="700" fill="#f5f6fa">Onde Estou</text>
+      <text x="26" y="74" font-size="21" fill="#9fb3c8">Android app · Google Play</text>
+      <rect x="371" y="18" width="113" height="30" rx="15" fill="#fbbf24" fill-opacity="0.16"/>
+      <text x="427.5" y="39" font-size="15" font-weight="600" text-anchor="middle" fill="#fcd34d">IN TESTING</text>
+    </g>
+  </g>
+
+  <g font-family="Inter" font-size="22">
+    <text x="80" y="574" font-weight="600" fill="#f5f6fa">mpbarbosa.com/en/projects</text>
+    <text x="1120" y="574" text-anchor="end" fill="#7f97b2">React 19 · Vue 3 · Kotlin · TypeScript · AWS</text>
+  </g>
+</svg>
