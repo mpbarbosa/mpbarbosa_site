@@ -4,7 +4,8 @@
        (slate-to-ink gradient, Inter, the #9fb3c8 secondary). Every name,
        status and stack here is on the /projetos/ page itself: when a
        project changes status there (Onde Estou leaving "Em teste"), this
-       card is stale until it is redrawn.
+       card is stale until it is redrawn, and so is its English twin,
+       og-card-en-projects.svg.
        Regenerate:
        inkscape docs/og/og-card-projetos.svg -w 1200 -h 630 -o /tmp/og.png &&
        convert /tmp/og.png -strip -quality 85 src/images/og-card-projetos.jpg -->
