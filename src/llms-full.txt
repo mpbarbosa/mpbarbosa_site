@@ -136,7 +136,7 @@ Real-time location guide for Brazilian addresses.
 ### Onde Estou
 
 **URL**: https://ondeestou.mpbarbosa.com
-**Status**: The closed test Google requires is open on Google Play at version 1.2.0; public
+**Status**: The closed test Google requires is open on Google Play; public
 release follows once at least 12 testers have stayed for 14 consecutive days. Not yet available to the
 public.
 Android app that shows and speaks the Brazilian street address you are at. The Android port of
