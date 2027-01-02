@@ -309,7 +309,7 @@ describe('Project Navigation Integration Tests', () => {
       // for crawlers, which is what it used to be.
       expect(content).not.toMatch(/http-equiv="refresh"/i);
       expect(content).not.toMatch(/location\.replace/);
-      expect(content).toMatch(/<h1[^>]*>\s*Marcelo Pereira Barbosa/);
+      expect(content).toMatch(/<h1[^>]*>\s*Marcelo Barbosa/);
     });
 
     test('should be indexable by search engines', () => {

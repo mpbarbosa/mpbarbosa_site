@@ -1,6 +1,6 @@
 /* TEAM */
 
-Owner, Developer & Manager: Marcelo Pereira Barbosa
+Owner, Developer & Manager: Marcelo Barbosa
 Email: mpbarbosa@gmail.com
 Location: Brazil
 

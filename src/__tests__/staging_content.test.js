@@ -168,7 +168,7 @@ describeStaging('Staging content — production readiness', () => {
       expect(match).toBeTruthy();
       const person = JSON.parse(match[1]);
       expect(person['@type']).toBe('Person');
-      expect(person.name).toBe('Marcelo Pereira Barbosa');
+      expect(person.name).toBe('Marcelo Barbosa');
       expect(person.knowsAbout.length).toBeGreaterThan(0);
     });
 
@@ -333,7 +333,7 @@ describeStaging('Staging content — production readiness', () => {
     test('llms.txt should list the owner and contact links', () => {
       if (!stagingExists) return;
       const content = readStaging('llms.txt');
-      expect(content).toContain('Marcelo Pereira Barbosa');
+      expect(content).toContain('Marcelo Barbosa');
       expect(content).toContain('github.com/mpbarbosa');
       expect(content).toContain('linkedin.com/in/mpbarbosa');
     });
