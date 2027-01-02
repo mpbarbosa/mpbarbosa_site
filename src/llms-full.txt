@@ -2,7 +2,7 @@
 
 ## Owner
 
-**Name**: Marcelo Pereira Barbosa
+**Name**: Marcelo Barbosa
 **Handle**: mpbarbosa / mpb
 **Role**: Solutions Consultant and Engineer
 **Location**: São Paulo, Brazil

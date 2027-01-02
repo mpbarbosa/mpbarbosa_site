@@ -1,6 +1,6 @@
 # mpbarbosa.com
 
-> Marcelo Pereira Barbosa — Solutions Consultant and Engineer, São Paulo, Brazil. A 26-year career in telecom billing: invoicing, tax/accounting/financial reconciliation, revenue assurance, Oracle and PL/SQL. Three products in production, built by directing AI coding agents — two of them shipped over the past year. **Available for senior positions — on-site, hybrid or remote.**
+> Marcelo Barbosa — Solutions Consultant and Engineer, São Paulo, Brazil. A 26-year career in telecom billing: invoicing, tax/accounting/financial reconciliation, revenue assurance, Oracle and PL/SQL. Three products in production, built by directing AI coding agents — two of them shipped over the past year. **Available for senior positions — on-site, hybrid or remote.**
 
 ## Availability
 
@@ -45,7 +45,7 @@ Telecom billing · invoicing · tax, accounting and financial reconciliation · 
 
 ## About
 
-Marcelo Pereira Barbosa · São Paulo, Brazil · Universidade Presbiteriana Mackenzie.
+Marcelo Barbosa · São Paulo, Brazil · Universidade Presbiteriana Mackenzie.
 
 - GitHub: https://github.com/mpbarbosa
 - LinkedIn: https://www.linkedin.com/in/mpbarbosa/
